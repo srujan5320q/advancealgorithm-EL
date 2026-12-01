@@ -1,0 +1,44 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Python & crop-reuse-detection runtime / large artifacts
+.venv/
+crop-reuse-detection/.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+crop-reuse-detection/storage/models/*.pt
+crop-reuse-detection/storage/models/*.pth
+crop-reuse-detection/storage/uploads/
+crop-reuse-detection/storage/visualizations/
+crop-reuse-detection/storage/indexes/
+crop-reuse-detection/storage/embeddings/
+crop-reuse-detection/storage/*.db
+crop-reuse-detection/storage/*.db-*
+crop-reuse-detection/dataset/originals/*.jpg
+crop-reuse-detection/dataset/originals/*.png
+crop-reuse-detection/dataset/transformed/*.jpg
+crop-reuse-detection/dataset/transformed/*.png

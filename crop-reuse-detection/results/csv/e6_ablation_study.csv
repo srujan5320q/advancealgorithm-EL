@@ -1,0 +1,6 @@
+pipeline_variant,precision,recall,f1,average_precision,ece,mean_latency_ms
+Hashing_Only_dHash,1.0,0.4167,0.5882,0.9093,0.3262,0.4
+Embedding_14Tile_ANN_Only,0.7143,0.8333,0.7692,0.9494,0.182,1.2
+ORB_RANSAC_Only,1.0,0.8333,0.9091,0.9705,0.0919,225.99
+SIFT_RANSAC_Only,1.0,0.9167,0.9565,1.0,0.0906,419.69
+Full_Pipeline_Calibrated,1.0,0.75,0.8571,1.0,0.1072,644.28

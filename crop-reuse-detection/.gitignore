@@ -1,0 +1,33 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Large model checkpoint (~94 MB; download via scripts/download_model.py or README instructions)
+storage/models/*.pt
+storage/models/*.pth
+
+# Local runtime uploads, SQLite database & generated visualizations (re-creatable via scripts/seed_demo.py)
+storage/uploads/
+storage/visualizations/
+storage/indexes/
+storage/embeddings/
+storage/*.db
+storage/*.db-*
+
+# Generated synthetic dataset images (re-creatable via dataset/generator.py or experiments/run_all.py)
+dataset/originals/*.jpg
+dataset/originals/*.png
+dataset/transformed/*.jpg
+dataset/transformed/*.png
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

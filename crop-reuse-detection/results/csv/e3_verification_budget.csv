@@ -1,0 +1,9 @@
+policy,policy_code,max_k,copy_recall,copy_recall_ci_low,copy_recall_ci_high,avg_ransac_calls,avg_verification_time_ms,total_query_cost_ms,num_test_queries
+P0_K1,P0,1,0.75,0.5,0.9167,1.0,121.03,1452.41,12
+P0_K5,P0,5,0.75,0.5,0.9167,5.0,622.83,7473.93,12
+P0_K10,P0,10,0.75,0.5,0.9167,10.0,1257.73,15092.79,12
+P0_K20,P0,20,0.75,0.5,0.9167,20.0,2486.93,29843.13,12
+P0_K50,P0,50,0.75,0.5,0.9167,25.0,3116.86,37402.3,12
+P1_EarlyStop_K20,P1,20,0.75,0.5,0.9167,5.75,658.59,7903.11,12
+P2_LearnedStop_K20,P2,20,0.75,0.5,0.9167,1.0,121.03,1452.41,12
+Oracle_UpperBound,Oracle,50,0.75,0.5,0.9167,7.0,800.19,9602.23,12

@@ -1,0 +1,16 @@
+false_edge_rate_pct,injected_false_edges,method,cluster_contamination,contamination_ci_low,contamination_ci_high,pairwise_precision,pairwise_recall,cluster_f1,cluster_f1_ci_low,cluster_f1_ci_high
+0,0,Plain_Union_Find,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0
+0,0,Bridge_Aware_Two_Level,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0
+0,0,Recompute_BFS,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0
+1,2,Plain_Union_Find,0.3812,0.2979,0.4844,0.7193,1.0,0.8316,0.7758,0.8799
+1,2,Bridge_Aware_Two_Level,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0
+1,2,Recompute_BFS,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0
+2,3,Plain_Union_Find,0.5896,0.5333,0.6542,0.6602,1.0,0.784,0.6974,0.8619
+2,3,Bridge_Aware_Two_Level,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0
+2,3,Recompute_BFS,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0
+5,8,Plain_Union_Find,0.8917,0.7917,0.9881,0.2345,1.0,0.3693,0.285,0.4637
+5,8,Bridge_Aware_Two_Level,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0
+5,8,Recompute_BFS,0.1979,0.0312,0.4534,0.8232,1.0,0.868,0.6897,0.9886
+10,15,Plain_Union_Find,0.9167,0.7917,1.0,0.1283,1.0,0.2226,0.169,0.2898
+10,15,Bridge_Aware_Two_Level,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0
+10,15,Recompute_BFS,0.3854,0.3125,0.4846,0.5004,1.0,0.6486,0.5209,0.7562

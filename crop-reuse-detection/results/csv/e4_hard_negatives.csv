@@ -1,0 +1,4 @@
+method,precision,recall,f1,average_precision,precision_at_10,ece,tp,fp,fn,tn
+Embedding_Only,0.75,1.0,0.8571,0.9494,0.9,0.182,12,4,0,0
+Embedding_Plus_ORB_Count,0.9091,0.8333,0.8696,0.9762,1.0,0.1325,10,1,2,3
+Full_Verification_Calibrated,1.0,0.75,0.8571,1.0,1.0,0.1072,9,0,3,4
