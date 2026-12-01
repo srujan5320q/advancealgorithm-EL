@@ -1,32 +1,20 @@
-# React + TypeScript + Vite
+# Crop-Robust, Budget-Aware Multi-Stage Retrieval for Reused-Photo Detection in Crop-Insurance Claims
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Advanced Algorithms & Experiential Learning Project — RV College of Engineering**
 
-Currently, two official plugins are available:
+All source code, algorithms, datasets, experiments (`E1`–`E6`), automated tests, and the 6-page web investigation dashboard live inside [`crop-reuse-detection/`](./crop-reuse-detection/).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Quick Start
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```powershell
+cd crop-reuse-detection
+python -m venv .venv
+.\.venv\Scripts\activate
+pip install -r requirements.txt
+python -m scripts.download_model
+python -m scripts.seed_demo
+python -m pytest -v
+python app.py
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open `http://127.0.0.1:5000` in your browser. See [`crop-reuse-detection/README.md`](./crop-reuse-detection/README.md) for complete documentation of Stages 0–6, REST APIs, and E1–E6 benchmarks.
