@@ -42,3 +42,7 @@ crop-reuse-detection/dataset/originals/*.jpg
 crop-reuse-detection/dataset/originals/*.png
 crop-reuse-detection/dataset/transformed/*.jpg
 crop-reuse-detection/dataset/transformed/*.png
+crop-reuse-detection/dataset/raw/
+crop-reuse-detection/dataset/processed/
+crop-reuse-detection/dataset/embeddings/
+crop-reuse-detection/dataset/indexes/

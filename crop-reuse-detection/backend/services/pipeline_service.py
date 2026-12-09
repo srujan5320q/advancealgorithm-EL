@@ -595,6 +595,155 @@ class RetrievalPipelineService:
             "unverified_candidates": unverified_candidates,
         }
 
+    def verify_curated_pair(
+        self,
+        query_image_id: str,
+        candidate_image_id: str,
+        ann_backend: str = "exact",
+        policy: str = "P1",
+        tile_count: int = config.DEFAULT_TILE_COUNT,
+        run_sift_comparison: bool = True,
+        register_graph_edge: bool = True,
+        search_run_prefix: str = "cur",
+    ) -> Dict[str, Any]:
+        """Compute genuine multi-stage hashes, 14-tile SSCD, ORB/SIFT+RANSAC, and fusion for one explicit pair."""
+        t0 = time.perf_counter()
+        with db_session(self.db_path) as conn:
+            q_img, q_claim = self._load_image_and_claim(conn, query_image_id)
+            c_img, c_claim = self._load_image_and_claim(conn, candidate_image_id)
+            q_tiles = [
+                np.frombuffer(r["embedding_blob"], dtype=np.float32)
+                for r in conn.execute(
+                    "SELECT embedding_blob FROM tile_embeddings WHERE image_id = ? AND tile_index < ? ORDER BY tile_index",
+                    (query_image_id, tile_count),
+                ).fetchall()
+            ]
+            c_tiles = [
+                np.frombuffer(r["embedding_blob"], dtype=np.float32)
+                for r in conn.execute(
+                    "SELECT embedding_blob FROM tile_embeddings WHERE image_id = ? AND tile_index < ? ORDER BY tile_index",
+                    (candidate_image_id, tile_count),
+                ).fetchall()
+            ]
+
+        q_dhash = int(q_img["dhash_int_str"])
+        c_dhash = int(c_img["dhash_int_str"])
+        q_phash = int(q_img["phash_int_str"])
+        c_phash = int(c_img["phash_int_str"])
+        h_dist = hamming_distance(q_dhash, c_dhash)
+        ph_dist = hamming_distance(q_phash, c_phash)
+
+        q_mat = np.vstack(q_tiles)
+        c_mat = np.vstack(c_tiles)
+        global_sim = float(q_mat[0] @ c_mat[0])
+        tile_sims = q_mat @ c_mat.T
+        best_tile_sim = float(tile_sims.max())
+        tile_votes = int((tile_sims.max(axis=1) >= 0.70).sum())
+        ret_ms = (time.perf_counter() - t0) * 1000.0
+
+        t_ver = time.perf_counter()
+        meta_flags = compare_image_pair_metadata(q_img, c_img, q_claim, c_claim)
+        match_id = f"m_{uuid.uuid4().hex[:12]}"
+        vis_file = config.VISUALIZATIONS_DIR / f"{match_id}.png"
+        geom = verify_image_pair(
+            q_img["stored_path"],
+            c_img["stored_path"],
+            run_sift_comparison=run_sift_comparison,
+            visualization_path=vis_file,
+        )
+
+        evidence_payload = {
+            "hash_distance": h_dist,
+            "phash_distance": ph_dist,
+            "global_similarity": round(global_sim, 4),
+            "best_tile_similarity": round(best_tile_sim, 4),
+            "tile_votes": tile_votes,
+            "orb_matches": geom.orb_matches,
+            "orb_inliers": geom.orb_inliers,
+            "sift_matches": geom.sift_matches,
+            "sift_inliers": geom.sift_inliers,
+            "ransac_inliers": geom.ransac_inliers,
+            "inlier_ratio": geom.inlier_ratio,
+            "spatial_spread": geom.spatial_spread,
+            "convex_hull_ratio": geom.convex_hull_ratio,
+            "estimated_scale": geom.estimated_scale,
+            "estimated_rotation_deg": geom.estimated_rotation_deg,
+            "transform_sane": geom.transform_sane,
+            "metadata_flags": meta_flags,
+        }
+
+        prob, status, notes = self.fusion.classify(evidence_payload, verified_attempted=True)
+        evidence_payload["feature_contributions"] = self.fusion.explain(evidence_payload)
+        benign_suppressed = False
+        if status == "VERIFIED REUSE" and is_benign_repeat(q_claim, c_claim):
+            benign_suppressed = True
+            notes += " [Benign repeat from same farmer, plot, and season — suppressed from fraud clustering.]"
+
+        ver_ms = (time.perf_counter() - t_ver) * 1000.0
+        search_run_id = f"{search_run_prefix}_{uuid.uuid4().hex[:8]}"
+        with db_session(self.db_path) as conn:
+            conn.execute(
+                """
+                INSERT INTO match_evidence (
+                    match_id, query_image_id, candidate_image_id, hash_distance, phash_distance,
+                    global_similarity, best_tile_similarity, tile_votes, orb_matches, orb_inliers,
+                    sift_matches, sift_inliers, ransac_inliers, inlier_ratio, spatial_spread,
+                    convex_hull_ratio, estimated_scale, estimated_rotation_deg, transform_sane,
+                    metadata_flags_json, visualization_path, evidence_json
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    match_id, query_image_id, candidate_image_id, h_dist, ph_dist,
+                    round(global_sim, 4), round(best_tile_sim, 4), tile_votes,
+                    geom.orb_matches, geom.orb_inliers, geom.sift_matches, geom.sift_inliers,
+                    geom.ransac_inliers, geom.inlier_ratio, geom.spatial_spread, geom.convex_hull_ratio,
+                    geom.estimated_scale, geom.estimated_rotation_deg, 1 if geom.transform_sane else 0,
+                    json.dumps(meta_flags), str(vis_file), json.dumps(evidence_payload),
+                ),
+            )
+            conn.execute(
+                """
+                INSERT INTO verification_results (
+                    match_id, search_run_id, query_image_id, candidate_image_id,
+                    calibrated_probability, status, threshold_used, policy_used,
+                    ann_backend, ransac_calls_used, retrieval_latency_ms,
+                    verification_latency_ms, total_latency_ms, is_benign_repeat_suppressed, decision_notes
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    match_id, search_run_id, query_image_id, candidate_image_id,
+                    prob, status, self.fusion.verified_threshold, policy, ann_backend, 1,
+                    round(ret_ms, 3), round(ver_ms, 3), round(ret_ms + ver_ms, 3),
+                    1 if benign_suppressed else 0, notes,
+                ),
+            )
+
+        if register_graph_edge and status == "VERIFIED REUSE" and not benign_suppressed:
+            self._register_claim_edge(
+                q_claim_id=q_img.get("claim_id"),
+                c_claim_id=c_img.get("claim_id"),
+                match_id=match_id,
+                query_image_id=query_image_id,
+                candidate_image_id=candidate_image_id,
+                calibrated_probability=prob,
+                inlier_ratio=geom.inlier_ratio,
+                evidence_payload=evidence_payload,
+            )
+
+        return {
+            "match_id": match_id,
+            "query_image_id": query_image_id,
+            "candidate_image_id": candidate_image_id,
+            "calibrated_probability": prob,
+            "status": status,
+            "is_benign_repeat_suppressed": benign_suppressed,
+            "decision_notes": notes,
+            "visualization_url": f"/api/visualizations/{match_id}.png",
+            **evidence_payload,
+        }
+
     def _register_claim_edge(
         self,
         q_claim_id: Optional[str],

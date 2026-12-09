@@ -1,0 +1,150 @@
+# Dataset Pipeline Configuration for Agricultural Image Copy Detection
+# Reproducible paths, dataset sources, transformation strengths, split ratios, and seeds.
+
+seed: 42
+
+paths:
+  raw_dir: "dataset/raw"
+  raw_copy_detection_dir: "dataset/raw/copy_detection"
+  raw_agricultural_dir: "dataset/raw/agricultural"
+  processed_dir: "dataset/processed"
+  originals_dir: "dataset/processed/originals"
+  transformed_dir: "dataset/processed/transformed"
+  hard_negatives_dir: "dataset/processed/hard_negatives"
+  annotations_dir: "dataset/annotations"
+  embeddings_dir: "dataset/embeddings/sscd"
+  indexes_dir: "dataset/indexes"
+  reports_dir: "dataset/reports"
+  models_dir: "storage/models"
+
+sources:
+  sscd_torchscript_url: "https://dl.fbaipublicfiles.com/sscd-copy-detection/sscd_disc_mixup.torchscript.pt"
+  sscd_torchvision_url: "https://dl.fbaipublicfiles.com/sscd-copy-detection/sscd_disc_mixup.torchvision.pt"
+  copydays_original_url: "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_original.tar.gz"
+  copydays_strong_url: "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_strong.tar.gz"
+  coverage_zip_url: "https://github.com/wenbihan/coverage/archive/refs/heads/master.zip"
+  plantdoc_od_zip_url: "https://github.com/pratikkayal/PlantDoc-Object-Detection-Dataset/archive/refs/heads/master.zip"
+  eotg_tar_url: "https://data.source.coop/lacuna/eyes-on-the-ground/EotG_data_final.tar.gz"
+  eotg_readme_url: "https://data.source.coop/lacuna/eyes-on-the-ground/README.md"
+  eotg_docs_url: "https://data.source.coop/lacuna/eyes-on-the-ground/Documentation.pdf"
+
+acquisition:
+  # Stratified target caps for local reproducibility & balanced class/county representation
+  eotg_target_images: 450
+  plantdoc_target_images: 250
+  min_image_width: 224
+  min_image_height: 224
+  max_canonical_side: 1024
+
+splits:
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  # Keep test originals strictly unseen during training/calibration
+  gallery_split_mode: "per_split_and_full_gallery"
+
+benchmark:
+  # Number of real agricultural originals used to build Dataset 3 (Agricultural Image Copy Benchmark)
+  # Remaining real agricultural photos serve as real agricultural distractors & hard negatives.
+  num_benchmark_originals: 180
+  num_hard_negatives: 180
+  transforms_per_original: 8
+  # Include comprehensive suite on every image in test/val or stratified across originals
+  full_suite_count: 30
+
+transformations:
+  difficulty_levels:
+    - easy
+    - medium
+    - hard
+  categories:
+    exact:
+      - name: "exact_duplicate"
+        difficulty: "easy"
+    basic:
+      - name: "resize_scale"
+        difficulty: "easy"
+        params: {scale_range: [0.55, 0.85]}
+      - name: "rotate_mild"
+        difficulty: "easy"
+        params: {angles_deg: [-15, -10, 10, 15]}
+      - name: "rotate_90"
+        difficulty: "medium"
+        params: {angle_deg: 90}
+      - name: "flip_horizontal"
+        difficulty: "easy"
+      - name: "flip_vertical"
+        difficulty: "medium"
+      - name: "brightness_contrast"
+        difficulty: "easy"
+        params: {brightness_range: [0.78, 1.26], contrast_range: [0.80, 1.28]}
+      - name: "color_saturation_shift"
+        difficulty: "medium"
+        params: {saturation_range: [0.55, 1.50], hue_shift_range: [-12, 12]}
+    compression:
+      - name: "jpeg_q45"
+        difficulty: "easy"
+        params: {quality: 45}
+      - name: "jpeg_q20"
+        difficulty: "hard"
+        params: {quality: 20}
+      - name: "jpeg_double_recompress"
+        difficulty: "medium"
+        params: {qualities: [50, 28]}
+      - name: "format_webp_roundtrip"
+        difficulty: "medium"
+        params: {webp_quality: 45, jpeg_quality: 75}
+    partial_copy:
+      - name: "crop_center_70"
+        difficulty: "easy"
+        params: {area_fraction: 0.70}
+      - name: "crop_random_50"
+        difficulty: "medium"
+        params: {area_fraction: 0.50}
+      - name: "crop_small_25"
+        difficulty: "hard"
+        params: {area_fraction: 0.25}
+      - name: "crop_small_12"
+        difficulty: "hard"
+        params: {area_fraction: 0.12}
+      - name: "crop_and_resize"
+        difficulty: "hard"
+        params: {area_fraction: 0.35, target_scale: 0.75}
+    advanced:
+      - name: "perspective_warp"
+        difficulty: "medium"
+        params: {shift_fraction: 0.08}
+      - name: "affine_mild"
+        difficulty: "medium"
+        params: {shear_deg: 6.0, scale: 0.92, rot_deg: 7.0}
+      - name: "gaussian_blur"
+        difficulty: "medium"
+        params: {kernel_choices: [3, 5], sigma: 1.3}
+      - name: "motion_blur"
+        difficulty: "hard"
+        params: {kernel_size: 9}
+      - name: "gaussian_noise"
+        difficulty: "medium"
+        params: {sigma_range: [8.0, 18.0]}
+      - name: "text_overlay"
+        difficulty: "medium"
+      - name: "image_splicing"
+        difficulty: "hard"
+        params: {patch_area_fraction: [0.22, 0.38]}
+      - name: "screenshot_rephoto"
+        difficulty: "hard"
+        params: {perspective: 0.05, jpeg_quality: 52}
+
+embeddings:
+  model_name: "sscd_disc_mixup"
+  dim: 512
+  input_size: 288
+  tile_count: 14
+  batch_size: 32
+  allow_fallback: false
+
+hard_negatives:
+  # Require same crop/source domain, strictly distinct source_image_id & field/plot group,
+  # and verify low perceptual/embedding leakage before labeling as hard negative.
+  max_allowed_dhash_similarity_min_dist: 6
+  top_k_visual_candidates: 5

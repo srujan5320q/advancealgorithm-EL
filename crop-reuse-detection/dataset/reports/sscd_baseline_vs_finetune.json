@@ -1,0 +1,160 @@
+{
+  "device": "cuda",
+  "train_pos_pairs_count": 1108,
+  "train_hn_pairs_count": 363,
+  "epochs": 3,
+  "train_time_sec": 414.96,
+  "history": [
+    {
+      "epoch": 1,
+      "train_contrastive_loss": 0.1123
+    },
+    {
+      "epoch": 2,
+      "train_contrastive_loss": 0.1129
+    },
+    {
+      "epoch": 3,
+      "train_contrastive_loss": 0.1047
+    }
+  ],
+  "pretrained_sscd": {
+    "val_1vec": {
+      "split": "val",
+      "tile_count": 1,
+      "num_queries": 450,
+      "recall_at_1": 0.9267,
+      "recall_at_5": 0.9689,
+      "crop_recall_at_5": 0.9854,
+      "pair_precision": 1.0,
+      "pair_recall": 0.7844,
+      "hard_neg_fpr": 0.0
+    },
+    "val_5tile": {
+      "split": "val",
+      "tile_count": 5,
+      "num_queries": 450,
+      "recall_at_1": 0.9289,
+      "recall_at_5": 0.9711,
+      "crop_recall_at_5": 0.9927,
+      "pair_precision": 1.0,
+      "pair_recall": 0.86,
+      "hard_neg_fpr": 0.0
+    },
+    "val_14tile": {
+      "split": "val",
+      "tile_count": 14,
+      "num_queries": 450,
+      "recall_at_1": 0.9333,
+      "recall_at_5": 0.9933,
+      "crop_recall_at_5": 1.0,
+      "pair_precision": 1.0,
+      "pair_recall": 0.9178,
+      "hard_neg_fpr": 0.0
+    },
+    "test_1vec": {
+      "split": "test",
+      "tile_count": 1,
+      "num_queries": 579,
+      "recall_at_1": 0.9465,
+      "recall_at_5": 0.9793,
+      "crop_recall_at_5": 1.0,
+      "pair_precision": 1.0,
+      "pair_recall": 0.81,
+      "hard_neg_fpr": 0.0
+    },
+    "test_5tile": {
+      "split": "test",
+      "tile_count": 5,
+      "num_queries": 579,
+      "recall_at_1": 0.9482,
+      "recall_at_5": 0.9914,
+      "crop_recall_at_5": 1.0,
+      "pair_precision": 1.0,
+      "pair_recall": 0.9067,
+      "hard_neg_fpr": 0.0
+    },
+    "test_14tile": {
+      "split": "test",
+      "tile_count": 14,
+      "num_queries": 579,
+      "recall_at_1": 0.9499,
+      "recall_at_5": 0.9965,
+      "crop_recall_at_5": 1.0,
+      "pair_precision": 1.0,
+      "pair_recall": 0.9482,
+      "hard_neg_fpr": 0.0
+    }
+  },
+  "finetuned_sscd": {
+    "val_1vec": {
+      "split": "val",
+      "tile_count": 1,
+      "num_queries": 450,
+      "recall_at_1": 0.9178,
+      "recall_at_5": 0.9622,
+      "crop_recall_at_5": 0.9708,
+      "pair_precision": 1.0,
+      "pair_recall": 0.7244,
+      "hard_neg_fpr": 0.0
+    },
+    "val_5tile": {
+      "split": "val",
+      "tile_count": 5,
+      "num_queries": 450,
+      "recall_at_1": 0.9333,
+      "recall_at_5": 0.9756,
+      "crop_recall_at_5": 1.0,
+      "pair_precision": 1.0,
+      "pair_recall": 0.8,
+      "hard_neg_fpr": 0.0
+    },
+    "val_14tile": {
+      "split": "val",
+      "tile_count": 14,
+      "num_queries": 450,
+      "recall_at_1": 0.9311,
+      "recall_at_5": 0.9889,
+      "crop_recall_at_5": 1.0,
+      "pair_precision": 1.0,
+      "pair_recall": 0.8911,
+      "hard_neg_fpr": 0.0
+    },
+    "test_1vec": {
+      "split": "test",
+      "tile_count": 1,
+      "num_queries": 579,
+      "recall_at_1": 0.9326,
+      "recall_at_5": 0.9741,
+      "crop_recall_at_5": 0.9814,
+      "pair_precision": 1.0,
+      "pair_recall": 0.7375,
+      "hard_neg_fpr": 0.0
+    },
+    "test_5tile": {
+      "split": "test",
+      "tile_count": 5,
+      "num_queries": 579,
+      "recall_at_1": 0.9465,
+      "recall_at_5": 0.9879,
+      "crop_recall_at_5": 1.0,
+      "pair_precision": 1.0,
+      "pair_recall": 0.8428,
+      "hard_neg_fpr": 0.0
+    },
+    "test_14tile": {
+      "split": "test",
+      "tile_count": 14,
+      "num_queries": 579,
+      "recall_at_1": 0.9465,
+      "recall_at_5": 0.9948,
+      "crop_recall_at_5": 1.0,
+      "pair_precision": 1.0,
+      "pair_recall": 0.9206,
+      "hard_neg_fpr": 0.0
+    }
+  },
+  "finetuned_checkpoint": "C:\\Users\\Shreyas\\Documents\\AA-EL-SEM5\\advancealgorithm-EL\\crop-reuse-detection\\storage\\models\\sscd_agri_finetuned.pt",
+  "val_improved_over_pretrained": false,
+  "recommendation": "Keep pretrained sscd_disc_mixup as primary model (fine-tuning did not outperform pretrained SSCD on validation)."
+}

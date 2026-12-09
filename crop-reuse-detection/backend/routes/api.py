@@ -66,13 +66,13 @@ def dashboard_summary():
         total_claims = conn.execute("SELECT COUNT(*) FROM claims").fetchone()[0]
         total_candidates = conn.execute("SELECT COUNT(*) FROM retrieved_candidates").fetchone()[0]
         verified_reuse = conn.execute(
-            "SELECT COUNT(*) FROM verification_results WHERE status = 'VERIFIED REUSE'"
+            "SELECT COUNT(*) FROM verification_results WHERE status = 'VERIFIED REUSE' AND COALESCE(search_run_id, '') NOT LIKE 'cluedge_%'"
         ).fetchone()[0]
         weak_evidence = conn.execute(
-            "SELECT COUNT(*) FROM verification_results WHERE status = 'WEAK EVIDENCE'"
+            "SELECT COUNT(*) FROM verification_results WHERE status = 'WEAK EVIDENCE' AND COALESCE(search_run_id, '') NOT LIKE 'cluedge_%'"
         ).fetchone()[0]
         rejected_count = conn.execute(
-            "SELECT COUNT(*) FROM verification_results WHERE status = 'REJECTED'"
+            "SELECT COUNT(*) FROM verification_results WHERE status = 'REJECTED' AND COALESCE(search_run_id, '') NOT LIKE 'cluedge_%'"
         ).fetchone()[0]
         provisional_clusters = conn.execute(
             "SELECT COUNT(*) FROM claim_clusters WHERE cluster_type = 'PROVISIONAL'"
@@ -83,6 +83,18 @@ def dashboard_summary():
         benign_suppressed = conn.execute(
             "SELECT COUNT(*) FROM verification_results WHERE is_benign_repeat_suppressed = 1"
         ).fetchone()[0]
+        pending_reviews = conn.execute(
+            """
+            SELECT COUNT(*) FROM verification_results vr
+            WHERE vr.status IN ('VERIFIED REUSE', 'WEAK EVIDENCE')
+              AND NOT EXISTS (
+                  SELECT 1 FROM investigator_action_logs al
+                  WHERE al.entity_type = 'match'
+                    AND al.entity_id = vr.match_id
+                    AND al.action_type LIKE 'INVESTIGATOR_%'
+              )
+            """
+        ).fetchone()[0]
 
         recent_rows = conn.execute(
             """
@@ -90,14 +102,20 @@ def dashboard_summary():
                    vr.calibrated_probability, vr.status, vr.policy_used,
                    vr.ann_backend, vr.total_latency_ms, vr.is_benign_repeat_suppressed,
                    vr.created_at,
-                   qi.claim_id AS query_claim_id, ci.claim_id AS candidate_claim_id,
-                   me.ransac_inliers, me.inlier_ratio, me.global_similarity, me.tile_votes
+                   qi.claim_id AS query_claim_id, qi.filename AS query_filename,
+                   ci.claim_id AS candidate_claim_id, ci.filename AS candidate_filename,
+                   me.ransac_inliers, me.inlier_ratio, me.global_similarity,
+                   me.best_tile_similarity, me.tile_votes,
+                   dc.case_id, dc.category_label, dc.title AS case_title, dc.curator_status,
+                   dc.provenance_label
             FROM verification_results vr
             LEFT JOIN images qi ON qi.image_id = vr.query_image_id
             LEFT JOIN images ci ON ci.image_id = vr.candidate_image_id
             LEFT JOIN match_evidence me ON me.match_id = vr.match_id
-            ORDER BY vr.id DESC
-            LIMIT 12
+            LEFT JOIN demo_cases dc ON dc.match_id = vr.match_id
+            WHERE COALESCE(vr.search_run_id, '') NOT LIKE 'cluedge_%'
+            ORDER BY CASE WHEN dc.case_id IS NULL THEN 0 ELSE 1 END ASC, COALESCE(dc.sequence_order, 999) ASC, vr.id DESC
+            LIMIT 14
             """
         ).fetchall()
 
@@ -107,6 +125,13 @@ def dashboard_summary():
         transform_rows = conn.execute(
             "SELECT transform_type, COUNT(*) AS cnt FROM images GROUP BY transform_type ORDER BY cnt DESC LIMIT 10"
         ).fetchall()
+
+    recent_list = []
+    for r in recent_rows:
+        d = dict(r)
+        d["query_image_url"] = f"/api/images/{d['query_image_id']}/file"
+        d["candidate_image_url"] = f"/api/images/{d['candidate_image_id']}/file"
+        recent_list.append(d)
 
     return jsonify(
         {
@@ -120,6 +145,7 @@ def dashboard_summary():
                 "provisional_clusters": provisional_clusters,
                 "robust_clusters": robust_clusters,
                 "benign_repeats_suppressed": benign_suppressed,
+                "pending_reviews": pending_reviews,
             },
             "model_info": {
                 "model_name": extractor.model_name,
@@ -127,7 +153,7 @@ def dashboard_summary():
                 "embedding_dim": extractor.dim,
                 "fallback_reason": extractor.fallback_reason,
             },
-            "recent_verifications": [dict(r) for r in recent_rows],
+            "recent_verifications": recent_list,
             "split_distribution": {r["dataset_split"]: r["cnt"] for r in split_rows},
             "transform_distribution": [{"transform_type": r["transform_type"], "count": r["cnt"]} for r in transform_rows],
         }
@@ -327,6 +353,38 @@ def search_endpoint():
         return jsonify({"error": f"Search failed: {exc}"}), 500
 
 
+def _parse_json_col(raw: Any, default: Any) -> Any:
+    if raw is None or raw == "":
+        return default
+    if not isinstance(raw, str):
+        return raw
+    try:
+        return json.loads(raw)
+    except Exception:
+        return default
+
+
+def _enrich_match_row(d: Dict[str, Any]) -> Dict[str, Any]:
+    d["visualization_url"] = f"/api/visualizations/{d['match_id']}.png"
+    d["query_image_url"] = f"/api/images/{d['query_image_id']}/file"
+    d["candidate_image_url"] = f"/api/images/{d['candidate_image_id']}/file"
+    if d.get("donor_image_id"):
+        d["donor_image_url"] = f"/api/images/{d['donor_image_id']}/file"
+    if d.get("host_image_id"):
+        d["host_image_url"] = f"/api/images/{d['host_image_id']}/file"
+    if d.get("source_image_id"):
+        d["source_image_url"] = f"/api/images/{d['source_image_id']}/file"
+    if "provenance_tags_json" in d:
+        d["provenance_tags"] = _parse_json_col(d.pop("provenance_tags_json"), [])
+    if "transform_params_json" in d:
+        d["transform_params"] = _parse_json_col(d.pop("transform_params_json"), {})
+    if "source_box_json" in d:
+        d["source_box"] = _parse_json_col(d.pop("source_box_json"), None)
+    if "host_box_json" in d:
+        d["host_box"] = _parse_json_col(d.pop("host_box_json"), None)
+    return d
+
+
 @api_bp.route("/matches", methods=["GET"])
 def list_matches():
     svc = _get_pipeline()
@@ -344,21 +402,35 @@ def list_matches():
                    me.spatial_spread, me.convex_hull_ratio, me.estimated_scale,
                    me.estimated_rotation_deg, me.transform_sane,
                    qi.claim_id AS query_claim_id, qi.filename AS query_filename,
-                   ci.claim_id AS candidate_claim_id, ci.filename AS candidate_filename
+                   qi.transform_type AS query_transform_type, qi.is_synthetic AS query_is_synthetic,
+                   qi.width AS query_width, qi.height AS query_height,
+                   qc.crop_type AS query_crop_type, qc.location AS query_location,
+                   ci.claim_id AS candidate_claim_id, ci.filename AS candidate_filename,
+                   ci.transform_type AS candidate_transform_type, ci.is_synthetic AS candidate_is_synthetic,
+                   ci.width AS candidate_width, ci.height AS candidate_height,
+                   cc.crop_type AS candidate_crop_type, cc.location AS candidate_location,
+                   dc.case_id, dc.sequence_order, dc.presentation_order, dc.is_presentation,
+                   dc.category_key, dc.category_label, dc.title, dc.subtitle,
+                   dc.explanation, dc.pipeline_expectation, dc.evidence_takeaway,
+                   dc.provenance_type, dc.provenance_tags_json, dc.provenance_label,
+                   dc.source_dataset, dc.source_license, dc.priority, dc.curator_status,
+                   dc.transform_type AS demo_transform_type, dc.transform_params_json,
+                   dc.source_image_id, dc.donor_image_id, dc.host_image_id,
+                   dc.source_box_json, dc.host_box_json, dc.cluster_group_label, dc.case_date
             FROM verification_results vr
             JOIN match_evidence me ON me.match_id = vr.match_id
             LEFT JOIN images qi ON qi.image_id = vr.query_image_id
             LEFT JOIN images ci ON ci.image_id = vr.candidate_image_id
-            ORDER BY vr.id DESC
+            LEFT JOIN claims qc ON qc.claim_id = qi.claim_id
+            LEFT JOIN claims cc ON cc.claim_id = ci.claim_id
+            LEFT JOIN demo_cases dc ON dc.match_id = vr.match_id
+            WHERE COALESCE(vr.search_run_id, '') NOT LIKE 'cluedge_%'
+            ORDER BY CASE WHEN dc.case_id IS NULL THEN 0 ELSE 1 END ASC, COALESCE(dc.sequence_order, 999) ASC, vr.id DESC
             LIMIT ?
             """,
             (limit,),
         ).fetchall()
-    matches = []
-    for r in rows:
-        d = dict(r)
-        d["visualization_url"] = f"/api/visualizations/{d['match_id']}.png"
-        matches.append(d)
+    matches = [_enrich_match_row(dict(r)) for r in rows]
     return jsonify({"matches": matches})
 
 
@@ -373,21 +445,36 @@ def get_match_detail(match_id: str):
                    qi.farmer_id AS query_farmer_id, qi.plot_id AS query_plot_id,
                    qi.sha256 AS query_sha256, qi.exif_camera_model AS query_camera,
                    qi.exif_timestamp AS query_timestamp, qi.width AS query_width, qi.height AS query_height,
+                   qi.is_synthetic AS query_is_synthetic, qi.transform_type AS query_transform_type,
+                   qc.crop_type AS query_crop_type, qc.location AS query_location,
                    ci.filename AS candidate_filename, ci.claim_id AS candidate_claim_id,
                    ci.farmer_id AS candidate_farmer_id, ci.plot_id AS candidate_plot_id,
                    ci.sha256 AS candidate_sha256, ci.exif_camera_model AS candidate_camera,
-                   ci.exif_timestamp AS candidate_timestamp, ci.width AS candidate_width, ci.height AS candidate_height
+                   ci.exif_timestamp AS candidate_timestamp, ci.width AS candidate_width, ci.height AS candidate_height,
+                   ci.is_synthetic AS candidate_is_synthetic, ci.transform_type AS candidate_transform_type,
+                   cc.crop_type AS candidate_crop_type, cc.location AS candidate_location,
+                   dc.case_id, dc.sequence_order, dc.presentation_order, dc.is_presentation,
+                   dc.category_key, dc.category_label, dc.title, dc.subtitle,
+                   dc.explanation, dc.pipeline_expectation, dc.evidence_takeaway,
+                   dc.provenance_type, dc.provenance_tags_json, dc.provenance_label,
+                   dc.source_dataset, dc.source_license, dc.priority, dc.curator_status,
+                   dc.transform_params_json, dc.source_image_id, dc.donor_image_id,
+                   dc.host_image_id, dc.source_box_json, dc.host_box_json,
+                   dc.cluster_group_label, dc.case_date
             FROM verification_results vr
             JOIN match_evidence me ON me.match_id = vr.match_id
             LEFT JOIN images qi ON qi.image_id = vr.query_image_id
             LEFT JOIN images ci ON ci.image_id = vr.candidate_image_id
+            LEFT JOIN claims qc ON qc.claim_id = qi.claim_id
+            LEFT JOIN claims cc ON cc.claim_id = ci.claim_id
+            LEFT JOIN demo_cases dc ON dc.match_id = vr.match_id
             WHERE vr.match_id = ?
             """,
             (match_id,),
         ).fetchone()
     if row is None:
         return jsonify({"error": f"Match not found: {match_id}"}), 404
-    d = dict(row)
+    d = _enrich_match_row(dict(row))
     d["metadata_flags"] = json.loads(d.pop("metadata_flags_json", "{}") or "{}")
     d["evidence"] = json.loads(d.pop("evidence_json", "{}") or "{}")
     if "feature_contributions" not in d["evidence"]:
@@ -395,10 +482,53 @@ def get_match_detail(match_id: str):
         ev_input.setdefault("metadata_flags", d["metadata_flags"])
         d["evidence"]["feature_contributions"] = svc.fusion.explain(ev_input)
     d["feature_contributions"] = d["evidence"]["feature_contributions"]
-    d["visualization_url"] = f"/api/visualizations/{match_id}.png"
-    d["query_image_url"] = f"/api/images/{d['query_image_id']}/file"
-    d["candidate_image_url"] = f"/api/images/{d['candidate_image_id']}/file"
     return jsonify(d)
+
+
+@api_bp.route("/presentation", methods=["GET"])
+def get_presentation_walkthrough():
+    """Return ordered presentation cases with genuine computed evidence and cluster state."""
+    svc = _get_pipeline()
+    with db_session(svc.db_path) as conn:
+        rows = conn.execute(
+            """
+            SELECT vr.match_id, vr.query_image_id, vr.candidate_image_id,
+                   vr.calibrated_probability, vr.status, vr.policy_used, vr.ann_backend,
+                   vr.total_latency_ms, vr.is_benign_repeat_suppressed, vr.decision_notes,
+                   me.hash_distance, me.phash_distance, me.global_similarity,
+                   me.best_tile_similarity, me.tile_votes, me.orb_matches, me.orb_inliers,
+                   me.sift_matches, me.sift_inliers, me.ransac_inliers, me.inlier_ratio,
+                   me.spatial_spread, me.convex_hull_ratio, me.estimated_scale,
+                   me.estimated_rotation_deg, me.transform_sane,
+                   qi.claim_id AS query_claim_id, qi.filename AS query_filename,
+                   qi.width AS query_width, qi.height AS query_height, qi.sha256 AS query_sha256,
+                   ci.claim_id AS candidate_claim_id, ci.filename AS candidate_filename,
+                   ci.width AS candidate_width, ci.height AS candidate_height, ci.sha256 AS candidate_sha256,
+                   dc.case_id, dc.sequence_order, dc.presentation_order, dc.category_key,
+                   dc.category_label, dc.title, dc.subtitle, dc.explanation,
+                   dc.pipeline_expectation, dc.evidence_takeaway, dc.provenance_type,
+                   dc.provenance_tags_json, dc.provenance_label, dc.source_dataset,
+                   dc.source_license, dc.priority, dc.curator_status, dc.transform_type,
+                   dc.transform_params_json, dc.source_image_id, dc.donor_image_id,
+                   dc.host_image_id, dc.source_box_json, dc.host_box_json,
+                   dc.cluster_group_label, dc.case_date
+            FROM demo_cases dc
+            JOIN verification_results vr ON vr.match_id = dc.match_id
+            JOIN match_evidence me ON me.match_id = vr.match_id
+            LEFT JOIN images qi ON qi.image_id = vr.query_image_id
+            LEFT JOIN images ci ON ci.image_id = vr.candidate_image_id
+            WHERE dc.is_presentation = 1
+            ORDER BY dc.presentation_order ASC, dc.sequence_order ASC
+            """
+        ).fetchall()
+        cluster_edges = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT source_claim_id, target_claim_id, edge_strength, is_bridge, calibrated_probability FROM claim_graph_edges WHERE source_claim_id LIKE 'CLM_CLU%' OR target_claim_id LIKE 'CLM_CLU%'"
+            ).fetchall()
+        ]
+    slides = [_enrich_match_row(dict(r)) for r in rows]
+    return jsonify({"slides": slides, "cluster_edges": cluster_edges})
 
 
 @api_bp.route("/matches/export", methods=["GET"])
@@ -591,6 +721,28 @@ def benchmark_endpoint():
             "experiments": grouped,
             "csv_files": csv_files,
             "graph_files": graph_files,
+        }
+    )
+
+
+@api_bp.route("/benchmark/real", methods=["GET"])
+def real_benchmark_endpoint():
+    reports_dir = config.DATASET_DIR / "reports"
+
+    def _read_json(name: str) -> Dict[str, Any]:
+        p = reports_dir / name
+        if p.exists():
+            try:
+                return json.loads(p.read_text(encoding="utf-8"))
+            except Exception:
+                return {}
+        return {}
+
+    return jsonify(
+        {
+            "real_benchmark": _read_json("real_benchmark_evaluation.json"),
+            "dataset_validation": _read_json("validation_report.json"),
+            "sscd_finetune": _read_json("sscd_baseline_vs_finetune.json"),
         }
     )
 

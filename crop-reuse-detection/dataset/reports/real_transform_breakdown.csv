@@ -1,0 +1,10 @@
+transform_category,count,dhash_recall,sscd_global_recall,sscd_14tile_recall,avg_orb_inliers,avg_sift_inliers,geom_verified_recall,full_pipeline_recall
+compressed_copies,75,1.0,1.0,1.0,775.8,490.68,1.0,1.0
+cropped_copies,146,0.0137,0.8288,1.0,269.48,290.12,0.8288,0.8288
+exact_copies,29,1.0,1.0,1.0,996.93,790.69,1.0,1.0
+other_edits,94,0.6702,1.0,1.0,454.56,260.69,0.6702,0.6702
+perspective_and_rephoto,74,0.4595,1.0,1.0,413.69,443.19,1.0,1.0
+recoloured_copies,46,1.0,1.0,1.0,853.5,680.28,1.0,1.0
+resized_copies,44,0.6591,1.0,1.0,385.39,334.82,1.0,1.0
+rotated_copies,42,0.0476,1.0,1.0,734.76,563.36,1.0,1.0
+spliced_copies,29,0.0,0.069,0.7241,105.52,96.17,0.6207,0.6207

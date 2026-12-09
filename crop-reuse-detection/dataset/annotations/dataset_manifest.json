@@ -1,0 +1,33 @@
+{
+  "seed": 42,
+  "split_ratios": {
+    "train_ratio": 0.7,
+    "val_ratio": 0.15,
+    "test_ratio": 0.15,
+    "gallery_split_mode": "per_split_and_full_gallery"
+  },
+  "dataset1_copydays_originals": 157,
+  "dataset1_copydays_queries": 229,
+  "dataset1_coverage_pairs": 0,
+  "dataset2_real_agricultural_total": 360,
+  "dataset3_total_images": 2497,
+  "dataset3_role_counts": {
+    "original": 180,
+    "hard_negative": 180,
+    "copy_variant": 2137
+  },
+  "dataset3_split_counts": {
+    "test": 633,
+    "train": 1361,
+    "val": 503
+  },
+  "dataset3_pair_counts": {
+    "positive_copy": 2137,
+    "hard_negative": 540,
+    "random_negative": 180
+  },
+  "dataset3_source_counts": {
+    "IFPRI_Eyes_on_the_Ground": 297,
+    "PlantDoc_Object_Detection": 63
+  }
+}

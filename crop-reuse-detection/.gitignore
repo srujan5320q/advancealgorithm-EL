@@ -26,6 +26,12 @@ dataset/originals/*.png
 dataset/transformed/*.jpg
 dataset/transformed/*.png
 
+# Downloaded raw datasets, processed images, embeddings & ANN indexes (reproducible via dataset scripts)
+dataset/raw/
+dataset/processed/
+dataset/embeddings/
+dataset/indexes/
+
 # OS & editor artifacts
 .DS_Store
 Thumbs.db

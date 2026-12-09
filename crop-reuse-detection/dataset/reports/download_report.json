@@ -1,0 +1,33 @@
+{
+  "sscd": {
+    "torchscript": {
+      "path": "C:\\Users\\Shreyas\\Documents\\AA-EL-SEM5\\advancealgorithm-EL\\crop-reuse-detection\\storage\\models\\sscd_disc_mixup.torchscript.pt",
+      "bytes": 98791638,
+      "sha256": "9f26bd4c848cc19b73d2ae92eea6e04886f61a7b764ceb7a13aeee62e6a6db56"
+    },
+    "torchvision": {
+      "path": "C:\\Users\\Shreyas\\Documents\\AA-EL-SEM5\\advancealgorithm-EL\\crop-reuse-detection\\storage\\models\\sscd_disc_mixup.torchvision.pt",
+      "bytes": 98545089,
+      "sha256": "e8495acfd6d6b3a17e0dac3bfd5be087fd3840bd0c9fbb90abb5c6b5095086a3"
+    }
+  },
+  "copydays": {
+    "dataset": "INRIA Copydays",
+    "license": "INRIA Academic Research (as-is)",
+    "original_images": 157,
+    "strong_images": 229,
+    "dir": "C:\\Users\\Shreyas\\Documents\\AA-EL-SEM5\\advancealgorithm-EL\\crop-reuse-detection\\dataset\\raw\\copy_detection\\copydays"
+  },
+  "coverage": {
+    "dataset": "COVERAGE",
+    "license": "Non-Commercial Research Only (wenbihan/coverage)",
+    "total_files": 0,
+    "dir": "C:\\Users\\Shreyas\\Documents\\AA-EL-SEM5\\advancealgorithm-EL\\crop-reuse-detection\\dataset\\raw\\copy_detection\\coverage"
+  },
+  "plantdoc": {
+    "dataset": "PlantDoc Object Detection",
+    "license": "CC-BY-4.0",
+    "total_images": 2586,
+    "dir": "C:\\Users\\Shreyas\\Documents\\AA-EL-SEM5\\advancealgorithm-EL\\crop-reuse-detection\\dataset\\raw\\agricultural\\plantdoc"
+  }
+}

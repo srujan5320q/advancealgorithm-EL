@@ -249,6 +249,39 @@ CREATE TABLE IF NOT EXISTS investigator_action_logs (
     details_json TEXT,
     created_at TEXT DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS demo_cases (
+    case_id TEXT PRIMARY KEY,
+    match_id TEXT NOT NULL UNIQUE,
+    sequence_order INTEGER NOT NULL,
+    presentation_order INTEGER,
+    is_presentation INTEGER DEFAULT 0,
+    category_key TEXT NOT NULL,
+    category_label TEXT NOT NULL,
+    title TEXT NOT NULL,
+    subtitle TEXT,
+    explanation TEXT,
+    pipeline_expectation TEXT,
+    evidence_takeaway TEXT,
+    provenance_type TEXT NOT NULL,
+    provenance_tags_json TEXT,
+    provenance_label TEXT NOT NULL,
+    source_dataset TEXT,
+    source_license TEXT,
+    priority TEXT DEFAULT 'MEDIUM',
+    curator_status TEXT,
+    transform_type TEXT,
+    transform_params_json TEXT,
+    source_image_id TEXT,
+    donor_image_id TEXT,
+    host_image_id TEXT,
+    source_box_json TEXT,
+    host_box_json TEXT,
+    cluster_group_label TEXT,
+    case_date TEXT DEFAULT (datetime('now')),
+    created_at TEXT DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_demo_cases_match ON demo_cases(match_id);
 """
 
 
@@ -328,3 +361,78 @@ def ensure_farmer_plot_claim(
             """,
             (claim_id, farmer_id, plot_id, location, season, crop_type, ground_truth_cluster),
         )
+
+
+def upsert_demo_case(conn: sqlite3.Connection, case: Dict[str, Any]) -> None:
+    """Insert or update curated presentation/queue case metadata linked to a match_id."""
+    conn.execute(
+        """
+        INSERT INTO demo_cases (
+            case_id, match_id, sequence_order, presentation_order, is_presentation,
+            category_key, category_label, title, subtitle, explanation,
+            pipeline_expectation, evidence_takeaway, provenance_type, provenance_tags_json,
+            provenance_label, source_dataset, source_license, priority, curator_status,
+            transform_type, transform_params_json, source_image_id, donor_image_id,
+            host_image_id, source_box_json, host_box_json, cluster_group_label, case_date
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(case_id) DO UPDATE SET
+            match_id = excluded.match_id,
+            sequence_order = excluded.sequence_order,
+            presentation_order = excluded.presentation_order,
+            is_presentation = excluded.is_presentation,
+            category_key = excluded.category_key,
+            category_label = excluded.category_label,
+            title = excluded.title,
+            subtitle = excluded.subtitle,
+            explanation = excluded.explanation,
+            pipeline_expectation = excluded.pipeline_expectation,
+            evidence_takeaway = excluded.evidence_takeaway,
+            provenance_type = excluded.provenance_type,
+            provenance_tags_json = excluded.provenance_tags_json,
+            provenance_label = excluded.provenance_label,
+            source_dataset = excluded.source_dataset,
+            source_license = excluded.source_license,
+            priority = excluded.priority,
+            curator_status = excluded.curator_status,
+            transform_type = excluded.transform_type,
+            transform_params_json = excluded.transform_params_json,
+            source_image_id = excluded.source_image_id,
+            donor_image_id = excluded.donor_image_id,
+            host_image_id = excluded.host_image_id,
+            source_box_json = excluded.source_box_json,
+            host_box_json = excluded.host_box_json,
+            cluster_group_label = excluded.cluster_group_label,
+            case_date = excluded.case_date
+        """,
+        (
+            case["case_id"],
+            case["match_id"],
+            int(case.get("sequence_order", 1)),
+            case.get("presentation_order"),
+            1 if case.get("is_presentation") else 0,
+            case["category_key"],
+            case["category_label"],
+            case["title"],
+            case.get("subtitle"),
+            case.get("explanation"),
+            case.get("pipeline_expectation"),
+            case.get("evidence_takeaway"),
+            case["provenance_type"],
+            json.dumps(case.get("provenance_tags") or []),
+            case["provenance_label"],
+            case.get("source_dataset"),
+            case.get("source_license"),
+            case.get("priority", "MEDIUM"),
+            case.get("curator_status"),
+            case.get("transform_type"),
+            json.dumps(case.get("transform_params") or {}),
+            case.get("source_image_id"),
+            case.get("donor_image_id"),
+            case.get("host_image_id"),
+            json.dumps(case["source_box"]) if case.get("source_box") else None,
+            json.dumps(case["host_box"]) if case.get("host_box") else None,
+            case.get("cluster_group_label"),
+            case.get("case_date"),
+        ),
+    )

@@ -1,0 +1,126 @@
+{
+  "dataset1_general_copy_detection": {
+    "copydays_originals": 157,
+    "copydays_strong_queries": 229,
+    "coverage_pairs": 0
+  },
+  "dataset2_real_agricultural_pool": {
+    "total_validated_real_photos": 360,
+    "source_distribution": {
+      "IFPRI_Eyes_on_the_Ground": 297,
+      "PlantDoc_Object_Detection": 63
+    },
+    "crop_distribution": {
+      "smallholder_crop": 260,
+      "maize": 37,
+      "sorghum": 3,
+      "tomato": 9,
+      "mixed_crop": 31,
+      "potato": 4,
+      "apple": 6,
+      "strawberry": 3,
+      "cherry": 1,
+      "peach": 1,
+      "soybean": 1,
+      "grape": 1,
+      "raspberry": 2,
+      "green gram": 1
+    }
+  },
+  "dataset3_agricultural_copy_benchmark": {
+    "total_images": 2497,
+    "total_original_images": 180,
+    "total_transformed_images": 2137,
+    "total_hard_negative_images": 180,
+    "total_positive_pairs": 2137,
+    "total_hard_negative_pairs": 540,
+    "total_random_negative_pairs": 180,
+    "split_image_counts": {
+      "test": 633,
+      "train": 1361,
+      "val": 503
+    },
+    "split_original_counts": {
+      "test": 29,
+      "train": 121,
+      "val": 30
+    },
+    "split_hard_negative_counts": {
+      "train": 132,
+      "test": 25,
+      "val": 23
+    },
+    "transform_category_distribution": {
+      "exact": 105,
+      "basic": 531,
+      "compression": 287,
+      "partial_copy": 608,
+      "advanced": 606
+    },
+    "transform_type_distribution": {
+      "exact_duplicate": 105,
+      "resize_scale": 108,
+      "rotate_mild": 111,
+      "rotate_90": 53,
+      "flip_horizontal": 59,
+      "flip_vertical": 43,
+      "brightness_contrast": 41,
+      "color_saturation_shift": 116,
+      "jpeg_q45": 58,
+      "jpeg_q20": 114,
+      "jpeg_double_recompress": 58,
+      "format_webp_roundtrip": 57,
+      "crop_center_70": 105,
+      "crop_random_50": 114,
+      "crop_small_25": 114,
+      "crop_small_12": 111,
+      "crop_and_resize": 53,
+      "crop_non_overlapping": 54,
+      "crop_overlapping": 57,
+      "perspective_warp": 107,
+      "affine_mild": 63,
+      "gaussian_blur": 58,
+      "motion_blur": 51,
+      "gaussian_noise": 56,
+      "text_overlay": 57,
+      "image_splicing": 103,
+      "screenshot_rephoto": 111
+    },
+    "difficulty_distribution": {
+      "easy": 587,
+      "medium": 839,
+      "hard": 711
+    }
+  },
+  "integrity_and_leakage": {
+    "train_vs_val": {
+      "group_overlap": 0,
+      "source_overlap": 0,
+      "sha256_overlap": 0,
+      "exact_dhash_original_overlap": 0
+    },
+    "train_vs_test": {
+      "group_overlap": 0,
+      "source_overlap": 0,
+      "sha256_overlap": 0,
+      "exact_dhash_original_overlap": 0
+    },
+    "val_vs_test": {
+      "group_overlap": 0,
+      "source_overlap": 0,
+      "sha256_overlap": 0,
+      "exact_dhash_original_overlap": 0
+    }
+  },
+  "integrity_status": "PASSED",
+  "storage_requirements_mb": {
+    "raw_copy_detection_mb": 537.19,
+    "raw_agricultural_mb": 1953.53,
+    "processed_originals_mb": 22.66,
+    "processed_transformed_mb": 190.43,
+    "processed_hard_negatives_mb": 17.96,
+    "embeddings_sscd_mb": 85.34,
+    "annotations_mb": 3.56,
+    "total_dataset_infra_mb": 2810.67
+  }
+}

@@ -72,6 +72,8 @@ class EmbeddingExtractor:
         self.model = self._load_model(allow_fallback=allow_fallback)
         self.model.eval()
         self.model.to(self.device)
+        if self.device.type == "cuda":
+            torch.backends.cudnn.benchmark = True
 
     def _load_model(self, allow_fallback: bool) -> nn.Module:
         if self.model_path.exists():
@@ -128,9 +130,10 @@ class EmbeddingExtractor:
 
         with torch.inference_mode():
             for i in range(0, len(tensors), batch_size):
-                batch = torch.stack(tensors[i : i + batch_size]).to(self.device)
-                emb = self.model(batch)
-                emb = F.normalize(emb, p=2, dim=1)
+                batch = torch.stack(tensors[i : i + batch_size]).to(self.device, non_blocking=True)
+                with torch.amp.autocast("cuda", enabled=(self.device.type == "cuda")):
+                    emb = self.model(batch)
+                emb = F.normalize(emb.float(), p=2, dim=1)
                 outputs.append(emb.detach().cpu().numpy().astype(np.float32))
 
         return np.vstack(outputs)

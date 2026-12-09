@@ -3,422 +3,830 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AgriVerify CV — Crop-Insurance Reused-Photo Investigation Platform</title>
+  <title>AgriVerify Forensics — Agricultural Image Reuse &amp; Claim Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/css/styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Sidebar Navigation -->
-    <aside class="sidebar">
+    <!-- Persistent Navigation Sidebar -->
+    <aside class="sidebar" id="app-sidebar" aria-label="Primary Navigation">
       <div class="brand">
-        <div class="brand-badge">AV</div>
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </div>
         <div>
-          <div class="brand-title">AgriVerify CV</div>
-          <div class="brand-sub">Multi-Stage Photo Retrieval</div>
+          <div class="brand-title">AgriVerify Forensics</div>
+          <div class="brand-sub">Crop-Claim Image Intelligence</div>
         </div>
       </div>
 
+      <div class="nav-section-label">Investigation</div>
       <nav class="nav-list" id="nav-list">
         <button class="nav-item active" data-page="dashboard">
-          <span class="nav-dot"></span> Overview Dashboard
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Overview
         </button>
         <button class="nav-item" data-page="search">
-          <span class="nav-dot"></span> Upload &amp; Search
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Image Investigation
         </button>
         <button class="nav-item" data-page="matches">
-          <span class="nav-dot"></span> Match Results
-        </button>
-        <button class="nav-item" data-page="graph">
-          <span class="nav-dot"></span> Claim Graph &amp; Clusters
-        </button>
-        <button class="nav-item" data-page="benchmarks">
-          <span class="nav-dot"></span> Research &amp; E1–E6
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Match Queue
+          <span class="nav-badge" id="nav-badge-matches">-</span>
         </button>
         <button class="nav-item" data-page="inspect">
-          <span class="nav-dot"></span> Pair Inspection
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Evidence Review
+        </button>
+        <button class="nav-item" data-page="presentation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+          Presentation Mode
+          <span class="nav-badge">6</span>
+        </button>
+
+        <div class="nav-section-label">Intelligence &amp; Research</div>
+        <button class="nav-item" data-page="graph">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><line x1="8.6" y1="7.5" x2="15.4" y2="7.5"/><line x1="7.5" y1="8.6" x2="10.8" y2="15.4"/><line x1="16.5" y1="8.6" x2="13.2" y2="15.4"/></svg>
+          Claim Network
+          <span class="nav-badge" id="nav-badge-clusters">-</span>
+        </button>
+        <button class="nav-item" data-page="benchmarks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          ANN &amp; Benchmarks
         </button>
       </nav>
 
       <div class="sidebar-footer">
         <div class="model-pill" id="sidebar-model-pill">
-          <span class="pulse-dot"></span>
-          <span id="sidebar-model-text">Loading model...</span>
+          <span class="status-dot" id="sidebar-model-dot"></span>
+          <span id="sidebar-model-text" class="mono">Checking embedder...</span>
         </div>
         <div class="disclaimer-box">
-          <strong>Investigation Support Only</strong>
-          <p>Reports technical photo-reuse evidence for investigator review. Never declares fraud or guilt automatically.</p>
+          <strong>Investigation Evidence Only</strong>
+          Outputs quantitative, geometric, and cluster signals for human review — never automated proof of fraud.
         </div>
       </div>
     </aside>
+    <div class="sidebar-backdrop hidden" id="sidebar-backdrop"></div>
 
-    <!-- Main Workspace -->
-    <main class="main-content">
+    <!-- Workspace Area -->
+    <div class="workspace">
       <header class="topbar">
-        <div>
-          <h1 id="page-title">Overview Dashboard</h1>
-          <p id="page-subtitle">Real-time database metrics across 6-stage retrieval, geometric verification, and claim clustering</p>
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Toggle navigation">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="topbar-titles">
+            <h1 id="page-title">Overview</h1>
+            <p id="page-subtitle">Crop-insurance photograph reuse telemetry and multi-stage verification</p>
+          </div>
         </div>
         <div class="topbar-actions">
-          <button class="btn btn-secondary" id="btn-rebuild-index">Rebuild ANN Index</button>
-          <button class="btn btn-primary" id="btn-refresh-all">Refresh Data</button>
+          <button class="btn btn-secondary btn-sm" id="btn-rebuild-index" title="Rebuild BK-tree and FAISS ANN indexes from SQLite">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Rebuild Index
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btn-refresh-all">Refresh</button>
+          <button class="btn btn-primary btn-sm" id="btn-topbar-investigate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Investigate<span class="hide-xs"> Photo</span>
+          </button>
         </div>
       </header>
 
-      <!-- PAGE 1: MAIN DASHBOARD -->
-      <section class="page active" id="page-dashboard">
-        <div class="kpi-grid" id="dashboard-kpis">
-          <div class="kpi-card"><div class="kpi-label">Indexed Images</div><div class="kpi-value" id="kpi-images">-</div></div>
-          <div class="kpi-card"><div class="kpi-label">Total Claims</div><div class="kpi-value" id="kpi-claims">-</div></div>
-          <div class="kpi-card"><div class="kpi-label">Candidate Matches</div><div class="kpi-value" id="kpi-candidates">-</div></div>
-          <div class="kpi-card accent-emerald"><div class="kpi-label">Verified Reuse</div><div class="kpi-value" id="kpi-verified">-</div></div>
-          <div class="kpi-card accent-amber"><div class="kpi-label">Weak Evidence</div><div class="kpi-value" id="kpi-weak">-</div></div>
-          <div class="kpi-card"><div class="kpi-label">Provisional Clusters</div><div class="kpi-value" id="kpi-prov">-</div></div>
-          <div class="kpi-card accent-sky"><div class="kpi-label">Robust Clusters</div><div class="kpi-value" id="kpi-robust">-</div></div>
-          <div class="kpi-card"><div class="kpi-label">Benign Suppressed</div><div class="kpi-value" id="kpi-benign">-</div></div>
-        </div>
+      <main class="main-content" id="main-scroll">
 
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <h3>Verification Outcome Distribution</h3>
+        <!-- ==================== PAGE 1: OVERVIEW ==================== -->
+        <section class="page active" id="page-dashboard">
+          <div class="hero-banner reveal-section">
+            <div>
+              <div class="hero-eyebrow">
+                <span>Multi-Stage Visual Forensics Platform</span>
+              </div>
+              <h2 class="hero-title">Crop-Insurance Photograph Reuse &amp; Manipulation Intelligence</h2>
+              <p class="hero-desc">
+                Scalable detection of duplicate, cropped, spliced, and re-photographed agricultural claim imagery using perceptual BK-tree filtering, 14-tile SSCD embeddings, approximate nearest-neighbour search, RANSAC spatial verification, and bridge-aware claim graph clustering.
+              </p>
+            </div>
+            <div class="hero-actions">
+              <div class="btn-row">
+                <button class="btn btn-secondary" id="btn-hero-network">Explore Claim Network</button>
+                <button class="btn btn-primary" id="btn-hero-investigate">Investigate Photograph</button>
+              </div>
+              <div class="hero-status-line" id="hero-status-line">
+                <span class="status-dot"></span>
+                <span id="hero-status-text">Loading pipeline state...</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Focused 5 Key Metrics -->
+          <div class="telemetry-strip reveal-section" aria-label="Key Investigation Metrics">
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Images Processed <span class="tag">Gallery</span></div>
+              <div class="telemetry-val cyan" id="kpi-images">-</div>
+              <div class="telemetry-foot">Indexed with 14-tile SSCD + dHash</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Claims Investigated <span class="tag">Entities</span></div>
+              <div class="telemetry-val" id="kpi-claims">-</div>
+              <div class="telemetry-foot">Linked across farmers &amp; plots</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Potential Reuse Matches <span class="tag">ANN</span></div>
+              <div class="telemetry-val" id="kpi-candidates">-</div>
+              <div class="telemetry-foot">Retrieved across multi-stage union</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Verified Reuse Cases <span class="tag">RANSAC</span></div>
+              <div class="telemetry-val emerald" id="kpi-verified">-</div>
+              <div class="telemetry-foot">Cleared geometry + calibration gate</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Pending Reviews <span class="tag">Action</span></div>
+              <div class="telemetry-val amber" id="kpi-pending">-</div>
+              <div class="telemetry-foot">Awaiting investigator disposition</div>
+            </div>
+          </div>
+
+          <!-- Central Visualization + Recent Investigations Feed -->
+          <div class="overview-grid reveal-section">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Verification Evidence &amp; Similarity Telemetry</h3>
+                  <p class="panel-subtitle">Calibrated reuse probabilities and geometric inliers across recorded investigations</p>
+                </div>
+                <div class="segmented" id="overview-chart-toggle">
+                  <button class="active" data-mode="activity">Match Confidence</button>
+                  <button data-mode="outcomes">Outcome Mix</button>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="chart-overview-main"></canvas></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Recent Investigations</h3>
+                  <p class="panel-subtitle">Select any pair to open side-by-side &amp; RANSAC inspection</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="btn-view-all-matches">View All →</button>
+              </div>
+              <div class="recent-feed" id="recent-investigations-feed">
+                <div class="skeleton" style="height:58px;"></div>
+                <div class="skeleton" style="height:58px;"></div>
+                <div class="skeleton" style="height:58px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7-Stage Detection Pipeline Flow -->
+          <div class="panel reveal-section">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title">Multi-Stage Detection Pipeline Architecture</h3>
+                <p class="panel-subtitle">Click any stage to inspect its algorithmic parameters and role in false-positive suppression</p>
+              </div>
               <span class="tag" id="model-badge">SSCD 512-d</span>
             </div>
-            <div class="chart-wrap"><canvas id="chart-status-dist"></canvas></div>
-          </div>
-          <div class="card">
-            <div class="card-header">
-              <h3>Indexed Image Transformation Mix</h3>
-              <span class="tag">SQLite Live</span>
+            <div class="pipeline-flow" id="pipeline-stages">
+              <div class="stage-node selected" data-stage="0">
+                <div class="stage-num">STAGE 0</div>
+                <div class="stage-name">Metadata</div>
+                <div class="stage-tech">SHA-256 &amp; EXIF validation</div>
+              </div>
+              <div class="stage-node" data-stage="1">
+                <div class="stage-num">STAGE 1</div>
+                <div class="stage-name">Hashing</div>
+                <div class="stage-tech">64-bit dHash / pHash + BK-Tree</div>
+              </div>
+              <div class="stage-node" data-stage="2">
+                <div class="stage-num">STAGE 2</div>
+                <div class="stage-name">SSCD</div>
+                <div class="stage-tech">512-d global + 5 / 14 tiles</div>
+              </div>
+              <div class="stage-node" data-stage="3">
+                <div class="stage-num">STAGE 3</div>
+                <div class="stage-name">ANN Search</div>
+                <div class="stage-tech">Exact / LSH / HNSW / IVF-PQ</div>
+              </div>
+              <div class="stage-node" data-stage="4">
+                <div class="stage-num">STAGE 4</div>
+                <div class="stage-name">ORB/SIFT + RANSAC</div>
+                <div class="stage-tech">Homography &amp; spatial spread</div>
+              </div>
+              <div class="stage-node" data-stage="5">
+                <div class="stage-num">STAGE 5</div>
+                <div class="stage-name">Evidence Fusion</div>
+                <div class="stage-tech">Platt-calibrated log-odds</div>
+              </div>
+              <div class="stage-node" data-stage="6">
+                <div class="stage-num">STAGE 6</div>
+                <div class="stage-name">Claim Graph</div>
+                <div class="stage-tech">Union-Find &amp; Tarjan bridges</div>
+              </div>
             </div>
-            <div class="chart-wrap"><canvas id="chart-transform-dist"></canvas></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h3>Recent Verification Activity</h3>
-            <span class="hint">Click any row to inspect feature matches and homography evidence</span>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Match ID</th>
-                  <th>Query Claim</th>
-                  <th>Candidate Claim</th>
-                  <th>Status</th>
-                  <th>Cal. Prob</th>
-                  <th>RANSAC Inliers</th>
-                  <th>Global Sim</th>
-                  <th>Policy / Index</th>
-                  <th>Latency</th>
-                </tr>
-              </thead>
-              <tbody id="recent-verifications-body"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- PAGE 2: IMAGE UPLOAD AND SEARCH -->
-      <section class="page" id="page-search">
-        <div class="grid-2-asym">
-          <div class="card">
-            <div class="card-header">
-              <h3>Submit Photograph &amp; Claim Metadata</h3>
-              <span class="tag">Stages 0–6</span>
-            </div>
-            <form id="upload-search-form" class="form-grid">
-              <div class="dropzone" id="dropzone">
-                <input type="file" id="file-input" accept=".jpg,.jpeg,.png" multiple />
-                <div id="dropzone-label">
-                  <strong>Drop one or multiple JPEG / PNG photographs here</strong> or click to browse (multi-file batch supported)
-                </div>
-                <img id="upload-preview" class="upload-preview hidden" alt="Preview" />
-              </div>
-
-              <div class="form-row">
-                <label>Claim ID <input type="text" id="inp-claim-id" placeholder="e.g. CLM_NEW_101" /></label>
-                <label>Farmer ID <input type="text" id="inp-farmer-id" placeholder="e.g. FRM_405" /></label>
-              </div>
-              <div class="form-row">
-                <label>Plot ID <input type="text" id="inp-plot-id" placeholder="e.g. PLT_405" /></label>
-                <label>Crop Type
-                  <select id="inp-crop-type">
-                    <option value="paddy">Paddy</option>
-                    <option value="wheat">Wheat</option>
-                    <option value="cotton">Cotton</option>
-                    <option value="maize">Maize</option>
-                    <option value="soybean">Soybean</option>
-                  </select>
-                </label>
-              </div>
-              <div class="form-row">
-                <label>Location <input type="text" id="inp-location" placeholder="e.g. Mandya-Zone-1" /></label>
-                <label>Season <input type="text" id="inp-season" value="Kharif-2026" /></label>
-              </div>
-
-              <hr class="divider" />
-
-              <div class="form-row">
-                <label>ANN Index Backend
-                  <select id="inp-ann-backend">
-                    <option value="exact">Exact Search (FAISS FlatIP)</option>
-                    <option value="hnsw" selected>FAISS HNSW</option>
-                    <option value="ivfpq">FAISS IVF-PQ</option>
-                    <option value="lsh">Custom Random Hyperplane LSH</option>
-                    <option value="custom_hnsw">Custom Educational HNSW</option>
-                  </select>
-                </label>
-                <label>Verification Policy
-                  <select id="inp-policy">
-                    <option value="P1" selected>P1: Early Stopping</option>
-                    <option value="P0">P0: Fixed Budget K</option>
-                    <option value="P2">P2: Learned Stopping</option>
-                  </select>
-                </label>
-              </div>
-              <div class="form-row">
-                <label>Candidate Budget K
-                  <select id="inp-candidate-k">
-                    <option value="1">K = 1</option>
-                    <option value="5">K = 5</option>
-                    <option value="10" selected>K = 10</option>
-                    <option value="20">K = 20</option>
-                    <option value="50">K = 50</option>
-                  </select>
-                </label>
-                <label>Tile Granularity
-                  <select id="inp-tile-count">
-                    <option value="14" selected>14 vectors (Global + 2x2 + 3x3)</option>
-                    <option value="5">5 vectors (Global + 2x2)</option>
-                    <option value="1">1 vector (Global only)</option>
-                  </select>
-                </label>
-              </div>
-
-              <div class="btn-row">
-                <button type="submit" class="btn btn-primary" id="btn-run-search">Upload &amp; Run 6-Stage Search</button>
-                <button type="button" class="btn btn-secondary" id="btn-index-only">Index Only (No Search)</button>
-              </div>
-              <div id="search-progress-wrap" class="progress-wrap hidden">
-                <div id="search-progress-bar" class="progress-bar" style="width:0%"></div>
-              </div>
-              <div id="search-status-banner" class="status-banner hidden"></div>
-            </form>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h3>Or Query an Already-Indexed Image</h3>
-              <span class="tag">Fast Re-Evaluation</span>
-            </div>
-            <div class="existing-query-bar">
-              <select id="existing-image-select"></select>
-              <button class="btn btn-primary" id="btn-search-existing">Search Selected</button>
-            </div>
-            <div id="search-summary-metrics" class="mini-stats hidden"></div>
-            <div id="search-results-container" class="search-results-list">
-              <p class="muted">Upload a photograph or select an indexed image to inspect multi-stage retrieval and geometric verification results.</p>
+            <div class="pipeline-detail-bar" id="pipeline-detail-bar">
+              <span id="pipeline-detail-text">Stage 0 — SHA-256 file digest deduplication and optional EXIF camera/timestamp extraction (never required as a sole match criterion).</span>
+              <span class="mono subtle" id="pipeline-detail-param">Exact hash cache enabled</span>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- PAGE 3: MATCH RESULTS -->
-      <section class="page" id="page-matches">
-        <div class="card">
-          <div class="card-header">
-            <h3>Verification Match Log</h3>
+        <!-- ==================== PAGE 2: IMAGE INVESTIGATION ==================== -->
+        <section class="page" id="page-search">
+          <div class="sticky-subbar">
             <div class="btn-row">
-              <a href="/api/matches/export" class="btn btn-secondary btn-sm">Export Match Evidence CSV</a>
-              <select id="match-status-filter">
-                <option value="ALL">All Statuses</option>
-                <option value="VERIFIED REUSE">VERIFIED REUSE</option>
-                <option value="WEAK EVIDENCE">WEAK EVIDENCE</option>
-                <option value="REJECTED">REJECTED</option>
-              </select>
+              <span class="tag">Forensic Ingestion &amp; Multi-Stage Search</span>
+              <span class="subtle" style="font-size:12px;">Upload new claim photographs or re-query any indexed asset</span>
+            </div>
+            <div class="btn-row">
+              <select id="existing-image-select" class="ctrl-md" aria-label="Select indexed image"></select>
+              <button class="btn btn-secondary btn-sm" id="btn-search-existing">Run Search on Selected</button>
             </div>
           </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Query</th>
-                  <th>Candidate</th>
-                  <th>dHash Dist</th>
-                  <th>Global Sim</th>
-                  <th>Tile Votes</th>
-                  <th>ORB / SIFT</th>
-                  <th>RANSAC Inliers</th>
-                  <th>Inlier Ratio</th>
-                  <th>Spread</th>
-                  <th>Cal. Prob</th>
-                  <th>Status</th>
-                  <th>Inspect</th>
-                </tr>
-              </thead>
-              <tbody id="matches-table-body"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
 
-      <!-- PAGE 4: CLAIM RELATIONSHIP GRAPH -->
-      <section class="page" id="page-graph">
-        <div class="graph-toolbar card">
-          <div class="btn-row">
-            <button class="btn btn-primary" id="btn-view-provisional">Provisional Graph (All Edges)</button>
-            <button class="btn btn-secondary" id="btn-view-robust">Robust Graph (Strong Edges Only)</button>
-            <button class="btn btn-secondary btn-sm" id="btn-graph-zoom-in">+ Zoom</button>
-            <button class="btn btn-secondary btn-sm" id="btn-graph-zoom-out">- Zoom</button>
-            <button class="btn btn-secondary btn-sm" id="btn-graph-reset">Reset View</button>
-          </div>
-          <div class="legend">
-            <span class="legend-item"><i class="swatch strong"></i> Strong Edge</span>
-            <span class="legend-item"><i class="swatch weak"></i> Weak Edge</span>
-            <span class="legend-item"><i class="swatch bridge"></i> Tarjan Bridge (Fragile)</span>
-          </div>
-        </div>
+          <div class="investigate-layout">
+            <!-- Upload & Parameters Column -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Submit Claim Photograph</h3>
+                  <p class="panel-subtitle">JPEG / PNG up to 16 MB; single or multi-file batch</p>
+                </div>
+              </div>
+              <form id="upload-search-form" class="form-grid">
+                <div class="dropzone" id="dropzone">
+                  <input type="file" id="file-input" accept=".jpg,.jpeg,.png" multiple />
+                  <div class="dropzone-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  </div>
+                  <div class="dropzone-title" id="dropzone-label">Drop claim photographs here or click to browse</div>
+                  <div class="dropzone-sub" id="dropzone-meta">Supports single forensic query or up to 50 batch uploads</div>
+                </div>
 
-        <div class="grid-graph">
-          <div class="card graph-canvas-card">
-            <svg id="claim-graph-svg" viewBox="0 0 860 520"></svg>
-          </div>
-          <div class="card graph-inspector">
-            <div class="card-header">
-              <h3>Cluster &amp; Element Inspector</h3>
+                <div class="form-row">
+                  <label class="field-label">Claim ID <input type="text" id="inp-claim-id" placeholder="e.g. CLM_NEW_101" /></label>
+                  <label class="field-label">Farmer ID <input type="text" id="inp-farmer-id" placeholder="e.g. FRM_405" /></label>
+                </div>
+                <div class="form-row">
+                  <label class="field-label">Plot ID <input type="text" id="inp-plot-id" placeholder="e.g. PLT_405" /></label>
+                  <label class="field-label">Crop Type
+                    <select id="inp-crop-type">
+                      <option value="paddy">Paddy</option>
+                      <option value="wheat">Wheat</option>
+                      <option value="cotton">Cotton</option>
+                      <option value="maize">Maize</option>
+                      <option value="soybean">Soybean</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="field-label">Location <input type="text" id="inp-location" placeholder="e.g. Mandya-Zone-1" /></label>
+                  <label class="field-label">Season <input type="text" id="inp-season" value="Kharif-2026" /></label>
+                </div>
+
+                <hr class="divider" />
+
+                <div class="form-row">
+                  <label class="field-label">ANN Index Backend
+                    <select id="inp-ann-backend">
+                      <option value="exact">Exact (FAISS FlatIP)</option>
+                      <option value="hnsw" selected>FAISS HNSW</option>
+                      <option value="ivfpq">FAISS IVF-PQ</option>
+                      <option value="lsh">Custom Hyperplane LSH</option>
+                      <option value="custom_hnsw">Custom HNSW</option>
+                    </select>
+                  </label>
+                  <label class="field-label">Budget Policy
+                    <select id="inp-policy">
+                      <option value="P1" selected>P1: Early Stopping</option>
+                      <option value="P0">P0: Fixed Budget K</option>
+                      <option value="P2">P2: Learned Stopping</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="field-label">Candidate Budget K
+                    <select id="inp-candidate-k">
+                      <option value="1">K = 1</option>
+                      <option value="5">K = 5</option>
+                      <option value="10" selected>K = 10</option>
+                      <option value="20">K = 20</option>
+                      <option value="50">K = 50</option>
+                    </select>
+                  </label>
+                  <label class="field-label">Tile Granularity
+                    <select id="inp-tile-count">
+                      <option value="14" selected>14 tiles (Global + 2×2 + 3×3)</option>
+                      <option value="5">5 tiles (Global + 2×2)</option>
+                      <option value="1">1 vector (Global only)</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="btn-row" style="margin-top:4px;">
+                  <button type="submit" class="btn btn-primary" id="btn-run-search" style="flex:1;">Run 6-Stage Investigation</button>
+                  <button type="button" class="btn btn-secondary" id="btn-index-only">Index Only</button>
+                </div>
+
+                <div id="search-progress-wrap" class="progress-wrap hidden">
+                  <div id="search-progress-bar" class="progress-bar" style="width:0%"></div>
+                </div>
+                <div id="search-status-banner" class="status-banner hidden"></div>
+              </form>
             </div>
-            <div id="graph-selection-detail" class="inspector-box">
-              <p class="muted">Click any <strong>Claim Node</strong> or <strong>Relationship Edge</strong> in the graph to inspect supporting evidence.</p>
+
+            <!-- Forensics Query Stage & Candidate Comparison Gallery -->
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Query Photograph Stage</h3>
+                    <p class="panel-subtitle" id="query-stage-subtitle">Preview and telemetry for the active photograph under investigation</p>
+                  </div>
+                  <span class="tag" id="query-stage-badge">Ready</span>
+                </div>
+                <div class="query-stage-card">
+                  <div class="query-preview-box">
+                    <div class="query-preview-head">
+                      <span id="query-preview-name">No image selected</span>
+                      <span class="mono" id="query-preview-dims">-</span>
+                    </div>
+                    <div class="query-preview-img-wrap">
+                      <img id="upload-preview" class="hidden" alt="Active Query Photograph" />
+                      <div id="query-preview-placeholder" class="subtle" style="padding:24px;text-align:center;font-size:12px;">
+                        Drop a photograph on the left or select an indexed claim image above to inspect candidate matches.
+                      </div>
+                    </div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                    <div id="search-summary-metrics" class="mini-stats hidden"></div>
+                    <div class="inspector-box" id="query-run-notes">
+                      <div class="muted">Awaiting search execution. Candidates passing BK-tree + SSCD retrieval will be ranked and verified via ORB/SIFT + RANSAC under the selected budget policy.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Candidate Match Comparison Gallery</h3>
+                    <p class="panel-subtitle">Verified &amp; candidate matches ordered by priority score and calibrated evidence</p>
+                  </div>
+                  <span class="tag" id="candidate-gallery-count">0 matches</span>
+                </div>
+                <div id="search-results-container" class="candidate-gallery">
+                  <p class="muted" style="margin:0;">No active search results yet.</p>
+                </div>
+              </div>
             </div>
-            <hr class="divider" />
-            <h4>Provisional Clusters</h4>
-            <div id="provisional-clusters-list" class="cluster-list"></div>
-            <h4>Robust Clusters</h4>
-            <div id="robust-clusters-list" class="cluster-list"></div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- PAGE 5: RESEARCH AND BENCHMARKS -->
-      <section class="page" id="page-benchmarks">
-        <div class="card">
-          <div class="card-header">
-            <h3>Experiment Configuration &amp; Dataset Provenance</h3>
-            <div class="csv-downloads" id="csv-download-links"></div>
-          </div>
-          <div id="benchmark-meta" class="meta-strip"></div>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header"><h3>E1: Crop Robustness (1 vs 5 vs 14 Tiles)</h3></div>
-            <div class="chart-wrap"><canvas id="chart-e1"></canvas></div>
-          </div>
-          <div class="card">
-            <div class="card-header"><h3>E2: ANN Latency &amp; Recall@10</h3></div>
-            <div class="chart-wrap"><canvas id="chart-e2"></canvas></div>
-          </div>
-          <div class="card">
-            <div class="card-header"><h3>E3: Verification Budget (P0, P1, P2, Oracle)</h3></div>
-            <div class="chart-wrap"><canvas id="chart-e3"></canvas></div>
-          </div>
-          <div class="card">
-            <div class="card-header"><h3>E4: Hard Negatives Precision &amp; Calibration</h3></div>
-            <div class="chart-wrap"><canvas id="chart-e4"></canvas></div>
-          </div>
-          <div class="card">
-            <div class="card-header"><h3>E5: Cluster Contamination vs False Edge Rate</h3></div>
-            <div class="chart-wrap"><canvas id="chart-e5"></canvas></div>
-          </div>
-          <div class="card">
-            <div class="card-header"><h3>E6: Pipeline Ablation Study</h3></div>
-            <div class="chart-wrap"><canvas id="chart-e6"></canvas></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header"><h3>Detailed Benchmark Results Table</h3></div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Experiment</th>
-                  <th>Method / Variant</th>
-                  <th>Metric</th>
-                  <th>Value</th>
-                  <th>95% CI</th>
-                  <th>Context</th>
-                </tr>
-              </thead>
-              <tbody id="benchmark-table-body"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- PAGE 6: IMAGE PAIR INSPECTION -->
-      <section class="page" id="page-inspect">
-        <div class="card" id="inspect-empty-state">
-          <p class="muted">Select any match from <strong>Overview Dashboard</strong>, <strong>Match Results</strong>, or <strong>Claim Graph</strong> to open detailed geometric &amp; metadata inspection.</p>
-        </div>
-        <div id="inspect-content" class="hidden">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 id="insp-title">Pair Inspection</h3>
-                <p class="hint" id="insp-notes"></p>
+        <!-- ==================== PAGE 3: MATCH QUEUE ==================== -->
+        <section class="page" id="page-matches">
+          <div class="sticky-subbar" style="flex-direction:column;align-items:stretch;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div class="btn-row">
+                <input type="search" id="match-search-input" class="ctrl-md" placeholder="Search Case ID, Claim, Category, or Dataset..." />
+                <select id="match-status-filter" class="ctrl-sm" aria-label="Filter by status">
+                  <option value="ALL">All Statuses</option>
+                  <option value="VERIFIED REUSE">VERIFIED REUSE</option>
+                  <option value="CANDIDATE">CANDIDATE</option>
+                  <option value="WEAK EVIDENCE">WEAK EVIDENCE</option>
+                  <option value="PENDING REVIEW">PENDING REVIEW</option>
+                  <option value="REJECTED">REJECTED</option>
+                </select>
+                <select id="match-sort-select" class="ctrl-sm" aria-label="Sort matches">
+                  <option value="seq">Sort: Curated Case Order</option>
+                  <option value="prob_desc">Sort: Calibrated Prob ↓</option>
+                  <option value="inliers_desc">Sort: RANSAC Inliers ↓</option>
+                  <option value="date_desc">Sort: Date ↓</option>
+                </select>
               </div>
               <div class="btn-row">
-                <span id="insp-status-badge" class="badge"></span>
+                <span class="tag" id="matches-count-tag">0 cases</span>
+                <div class="segmented" id="matches-layout-toggle">
+                  <button class="active" data-layout="cards">Case Cards</button>
+                  <button data-layout="table">Dense Table</button>
+                </div>
+                <button class="btn btn-primary btn-sm" id="btn-launch-presentation">Presentation Mode →</button>
+                <a href="/api/matches/export" class="btn btn-secondary btn-sm">Export CSV</a>
+              </div>
+            </div>
+            <div class="filter-chips" id="match-category-chips">
+              <button class="chip active" data-cat="ALL">All Cases</button>
+              <button class="chip" data-cat="exact_duplicate">Exact Duplicate</button>
+              <button class="chip" data-cat="cropped">Cropped</button>
+              <button class="chip" data-cat="rotated">Rotated</button>
+              <button class="chip" data-cat="recolored">Recoloured</button>
+              <button class="chip" data-cat="spliced">Spliced</button>
+              <button class="chip" data-cat="hard_negative">Hard Negative</button>
+              <button class="chip" data-cat="rejected">Rejected</button>
+              <button class="chip" data-cat="pending_review">Pending Review</button>
+            </div>
+          </div>
+
+          <div id="matches-cards-grid" class="pair-cards-grid"></div>
+
+          <div class="panel hidden" id="matches-table-panel">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Pair</th>
+                    <th>Case / Category</th>
+                    <th>Query Claim</th>
+                    <th>Candidate</th>
+                    <th>dHash</th>
+                    <th>SSCD Global / Tile</th>
+                    <th>ORB / SIFT</th>
+                    <th>Inliers</th>
+                    <th>Cal. Prob</th>
+                    <th>Priority &amp; Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="matches-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 4: CLAIM NETWORK ==================== -->
+        <section class="page" id="page-graph">
+          <div class="sticky-subbar">
+            <div class="btn-row">
+              <div class="segmented" id="graph-mode-toggle">
+                <button class="active" id="btn-view-provisional">Provisional (All Edges)</button>
+                <button id="btn-view-robust">Robust (Strong Only)</button>
+              </div>
+              <div class="segmented" id="graph-layout-toggle">
+                <button class="active" data-view="canvas">Network Canvas</button>
+                <button data-view="table">Edge &amp; Cluster Table</button>
+              </div>
+            </div>
+            <div class="btn-row">
+              <div class="legend">
+                <span class="legend-item"><i class="swatch strong"></i> Strong</span>
+                <span class="legend-item"><i class="swatch weak"></i> Weak</span>
+                <span class="legend-item"><i class="swatch bridge"></i> Tarjan Bridge</span>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-graph-zoom-in">+</button>
+              <button class="btn btn-secondary btn-sm" id="btn-graph-zoom-out">-</button>
+              <button class="btn btn-secondary btn-sm" id="btn-graph-reset">Reset</button>
+            </div>
+          </div>
+
+          <div id="graph-canvas-view" class="graph-layout">
+            <div class="graph-stage">
+              <svg id="claim-graph-svg" viewBox="0 0 860 540" role="img" aria-label="Claim Relationship Network"></svg>
+              <div class="graph-tooltip hidden" id="graph-tooltip"></div>
+            </div>
+
+            <div class="panel" style="display:flex;flex-direction:column;gap:14px;">
+              <div>
+                <div class="panel-header" style="margin-bottom:8px;">
+                  <h3 class="panel-title">Entity &amp; Edge Inspector</h3>
+                  <button class="btn btn-ghost btn-sm hidden" id="btn-clear-cluster-highlight">Clear Highlight</button>
+                </div>
+                <div id="graph-selection-detail" class="inspector-box">
+                  <span class="muted">Hover or click any <strong>Claim Node</strong> or <strong>Edge</strong> in the network to inspect farmer, plot, and geometric reuse evidence.</span>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="panel-title" style="font-size:12.5px;margin-bottom:8px;">Provisional Clusters (Click to Highlight)</h4>
+                <div id="provisional-clusters-list" class="cluster-list"></div>
+              </div>
+              <div>
+                <h4 class="panel-title" style="font-size:12.5px;margin-bottom:8px;">Robust Clusters</h4>
+                <div id="robust-clusters-list" class="cluster-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="graph-table-view" class="panel hidden">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title">Claim Relationship Edges (Tabular View)</h3>
+                <p class="panel-subtitle">Complete list of verified cross-claim links, Tarjan bridge flags, and supporting pairs</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Source Claim</th>
+                    <th>Target Claim</th>
+                    <th>Strength</th>
+                    <th>Tarjan Bridge</th>
+                    <th>Cal. Prob</th>
+                    <th>Inlier Ratio</th>
+                    <th>Supporting Pairs</th>
+                    <th>Inspect</th>
+                  </tr>
+                </thead>
+                <tbody id="graph-edges-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 5: ANN & BENCHMARKS ==================== -->
+        <section class="page" id="page-benchmarks">
+          <div class="sticky-subbar">
+            <div class="segmented" id="benchmark-mode-toggle">
+              <button class="active" data-mode="real">Real Agricultural Benchmark (DS1 &amp; DS3)</button>
+              <button data-mode="suite">E1–E6 Scaling &amp; Ablation Suite</button>
+            </div>
+            <span class="tag">Artifact-Backed Evaluation</span>
+          </div>
+
+          <!-- Mode A: Real Agricultural & Copydays Benchmark -->
+          <div id="bench-real-view" style="display:flex;flex-direction:column;gap:18px;">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Real Dataset Provenance &amp; Leakage Verification</h3>
+                  <p class="panel-subtitle">INRIA Copydays + IFPRI Eyes on the Ground + PlantDoc (70/15/15 group-aware splits, 0 cross-split leakage)</p>
+                </div>
+                <span class="badge badge-verified" id="real-integrity-badge">VERIFIED</span>
+              </div>
+              <div id="real-dataset-meta" class="meta-strip"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">ANN Recall@10 vs Copy-Detection Recall@10</h3>
+                    <p class="panel-subtitle">Distinguishing approximate index fidelity from end-to-end copy retrieval (5,040 14-tile vectors)</p>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="chart-real-ann-recall"></canvas></div>
+              </div>
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Recall@10 vs p50 Latency &amp; Memory Trade-off</h3>
+                    <p class="panel-subtitle">Exact vs FAISS HNSW vs FAISS IVF-PQ vs Custom LSH (bubble size = memory MB)</p>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="chart-real-ann-tradeoff"></canvas></div>
+              </div>
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Transformation-Specific Recall Breakdown (Test Split)</h3>
+                    <p class="panel-subtitle">SSCD 1-vec vs SSCD 14-tile vs Full Calibrated Verification across real agricultural transforms</p>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="chart-real-transforms"></canvas></div>
+              </div>
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Hard-Negative False-Positive Rate &amp; Precision</h3>
+                    <p class="panel-subtitle">87 visually similar same-crop agricultural pairs (test split)</p>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="chart-real-hardneg"></canvas></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">ANN Index Performance Comparison Table</h3>
+                  <p class="panel-subtitle">Build time, p50/p95 query latency, QPS, memory footprint, ANN Recall@10, and Copy Recall@10</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Backend</th>
+                      <th>Indexed Vectors</th>
+                      <th>ANN Recall@10</th>
+                      <th>Copy Recall@10</th>
+                      <th>Build Time</th>
+                      <th>p50 Latency</th>
+                      <th>p95 Latency</th>
+                      <th>QPS</th>
+                      <th>Memory (MB)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="real-ann-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode B: E1-E6 Experimental Suite -->
+          <div id="bench-suite-view" class="hidden" style="display:flex;flex-direction:column;gap:18px;">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">E1–E6 Experiment Configuration &amp; Hardware</h3>
+                  <p class="panel-subtitle">Executed benchmark runs stored in SQLite with bootstrap confidence intervals</p>
+                </div>
+              </div>
+              <div id="benchmark-meta" class="meta-strip"></div>
+              <div id="csv-download-links" class="btn-row" style="margin-top:12px;"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel"><div class="panel-header"><h3 class="panel-title">E1: Crop Robustness (1 vs 5 vs 14 Tiles)</h3></div><div class="chart-wrap"><canvas id="chart-e1"></canvas></div></div>
+              <div class="panel"><div class="panel-header"><h3 class="panel-title">E2: Dataset Scaling — p50 Latency (250 → 10,000)</h3></div><div class="chart-wrap"><canvas id="chart-e2"></canvas></div></div>
+              <div class="panel"><div class="panel-header"><h3 class="panel-title">E3: Verification Budget (P0, P1, P2, Oracle)</h3></div><div class="chart-wrap"><canvas id="chart-e3"></canvas></div></div>
+              <div class="panel"><div class="panel-header"><h3 class="panel-title">E4: Hard Negatives Precision &amp; Calibration</h3></div><div class="chart-wrap"><canvas id="chart-e4"></canvas></div></div>
+              <div class="panel"><div class="panel-header"><h3 class="panel-title">E5: Cluster Contamination vs False Edge Rate</h3></div><div class="chart-wrap"><canvas id="chart-e5"></canvas></div></div>
+              <div class="panel"><div class="panel-header"><h3 class="panel-title">E6: Pipeline Ablation Study</h3></div><div class="chart-wrap"><canvas id="chart-e6"></canvas></div></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Detailed E1–E6 Benchmark Metrics</h3>
+                <input type="search" id="bench-table-filter" class="ctrl-md" placeholder="Filter by experiment or method..." />
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Experiment</th>
+                      <th>Method / Variant</th>
+                      <th>Metric</th>
+                      <th>Value</th>
+                      <th>95% CI</th>
+                      <th>Context</th>
+                    </tr>
+                  </thead>
+                  <tbody id="benchmark-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 6: EVIDENCE REVIEW & PAIR INSPECTION ==================== -->
+        <section class="page" id="page-inspect">
+          <div class="panel" id="inspect-empty-state">
+            <div style="padding:28px;text-align:center;">
+              <h3 class="panel-title" style="margin-bottom:6px;">No Image Pair Selected for Forensic Inspection</h3>
+              <p class="muted" style="margin:0 0 16px;">Select any match from Overview, Image Investigation, Match Queue, or Claim Network to inspect side-by-side imagery, comparison slider, RANSAC correspondences, and calibrated evidence.</p>
+              <button class="btn btn-primary btn-sm" id="btn-empty-go-matches">Open Match Queue</button>
+            </div>
+          </div>
+
+          <div id="inspect-content" class="hidden" style="display:flex;flex-direction:column;gap:18px;">
+            <div class="sticky-subbar">
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <strong class="mono" id="insp-title" style="font-size:13.5px;">Pair Inspection</strong>
+                  <span id="insp-status-badge" class="badge"></span>
+                </div>
+                <div class="subtle" id="insp-notes" style="font-size:11.5px;margin-top:2px;"></div>
+              </div>
+              <div class="btn-row">
                 <a id="btn-export-dossier" class="btn btn-secondary btn-sm" href="#" download>Export Dossier JSON</a>
-                <button class="btn btn-secondary" id="btn-log-escalate">Flag for Field Review</button>
-                <button class="btn btn-secondary" id="btn-log-benign">Mark Benign Repeat</button>
+                <button class="btn btn-amber btn-sm" id="btn-log-escalate">Flag for Field Review</button>
+                <button class="btn btn-emerald btn-sm" id="btn-log-benign">Mark Benign Repeat</button>
               </div>
             </div>
 
-            <div class="side-by-side">
-              <div class="img-panel">
-                <div class="img-panel-head">Query Photograph <span class="mono" id="insp-q-meta"></span></div>
-                <img id="insp-q-img" alt="Query Image" />
+            <!-- Interactive Image Comparison Viewport -->
+            <div class="compare-viewport">
+              <div class="compare-toolbar">
+                <div class="segmented" id="compare-mode-toggle">
+                  <button class="active" data-mode="side">Side-by-Side</button>
+                  <button data-mode="slider">Before / After Slider</button>
+                  <button data-mode="ransac">RANSAC Correspondence</button>
+                </div>
+                <div class="btn-row">
+                  <span class="subtle" style="font-size:11.5px;">Zoom &amp; Pan (drag or scroll):</span>
+                  <button class="btn btn-secondary btn-sm" id="btn-zoom-out">-</button>
+                  <span class="mono" id="zoom-level-label" style="font-size:11.5px;min-width:38px;text-align:center;">1.0×</span>
+                  <button class="btn btn-secondary btn-sm" id="btn-zoom-in">+</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-zoom-reset">Reset</button>
+                </div>
               </div>
-              <div class="img-panel">
-                <div class="img-panel-head">Retrieved Candidate <span class="mono" id="insp-c-meta"></span></div>
-                <img id="insp-c-img" alt="Candidate Image" />
+
+              <!-- Mode 1: Side-by-Side -->
+              <div id="cmp-side-view" class="side-by-side">
+                <div class="img-panel">
+                  <div class="img-panel-head"><span>Query Photograph</span><span class="mono" id="insp-q-meta"></span></div>
+                  <div class="pan-zoom-frame" data-zoom-frame="1">
+                    <img id="insp-q-img" alt="Query Photograph" />
+                  </div>
+                </div>
+                <div class="img-panel">
+                  <div class="img-panel-head"><span>Retrieved Candidate</span><span class="mono" id="insp-c-meta"></span></div>
+                  <div class="pan-zoom-frame" data-zoom-frame="1">
+                    <img id="insp-c-img" alt="Candidate Photograph" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mode 2: Before/After Slider -->
+              <div id="cmp-slider-view" class="ba-slider-stage hidden">
+                <span class="ba-label left">QUERY</span>
+                <span class="ba-label right">CANDIDATE</span>
+                <div class="ba-layer"><img id="ba-c-img" alt="Candidate Layer" /></div>
+                <div class="ba-layer ba-layer-top" id="ba-top-layer"><img id="ba-q-img" alt="Query Layer" /></div>
+                <div class="ba-handle" id="ba-handle">
+                  <div class="ba-knob">⇄</div>
+                </div>
+              </div>
+
+              <!-- Mode 3: Backend RANSAC Geometric Correspondence -->
+              <div id="cmp-ransac-view" class="hidden">
+                <div class="img-panel-head">
+                  <span>RANSAC Geometric Correspondence (Green = Inliers, Red = Outliers, Cyan = Projected Homography Boundary)</span>
+                  <span class="mono" id="insp-ransac-summary"></span>
+                </div>
+                <div class="pan-zoom-frame tall" data-zoom-frame="1">
+                  <img id="insp-vis-img" alt="RANSAC Keypoint Visualization" />
+                </div>
               </div>
             </div>
 
-            <div class="vis-panel">
-              <div class="img-panel-head">RANSAC Geometric Correspondence (Green = Inliers, Red = Outliers, Blue = Projected Boundary)</div>
-              <img id="insp-vis-img" alt="RANSAC Keypoint Visualization" />
+            <!-- Provenance & Transformation Disclosure -->
+            <div class="panel hidden" id="insp-provenance-panel">
+              <div class="panel-header" style="margin-bottom:8px;">
+                <div>
+                  <h3 class="panel-title" id="insp-case-title">Scenario Provenance &amp; Context</h3>
+                  <p class="panel-subtitle" id="insp-case-explanation"></p>
+                </div>
+                <span class="badge badge-candidate" id="insp-provenance-badge">DEMO CASE</span>
+              </div>
+              <div class="meta-strip" id="insp-provenance-meta"></div>
+            </div>
+
+            <!-- Donor / Host / Spliced Region Breakdown (for Partial & Spliced Cases) -->
+            <div class="panel hidden" id="insp-splice-panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Donor → Host Regional Provenance &amp; Copied Region</h3>
+                  <p class="panel-subtitle" id="insp-splice-subtitle">Ground-truth donor source box mapped into host photograph coordinates</p>
+                </div>
+                <span class="tag mono" id="insp-splice-ids"></span>
+              </div>
+              <div class="splice-trio" id="insp-splice-trio"></div>
+            </div>
+
+            <!-- 8 Structured Expandable Evidence Groups -->
+            <div class="evidence-groups" id="insp-evidence-groups"></div>
+
+            <!-- Calibrated Fusion Log-Odds Chart -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Calibrated Evidence Fusion — Feature Log-Odds Impact</h3>
+                  <p class="panel-subtitle">Positive values support reuse evidence; negative values penalize weak/inconsistent signals</p>
+                </div>
+                <span class="tag">Platt Calibrated Logistic Regression</span>
+              </div>
+              <div class="chart-wrap"><canvas id="chart-insp-contribs"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 7: ACADEMIC PRESENTATION MODE ==================== -->
+        <section class="page" id="page-presentation">
+          <div class="sticky-subbar">
+            <div class="btn-row">
+              <span class="badge badge-candidate">Academic Presentation Mode</span>
+              <span class="mono subtle" id="pres-counter-label" style="font-size:12px;">Case 1 of 6</span>
+            </div>
+            <div class="btn-row">
+              <div class="pres-step-pills" id="pres-step-pills"></div>
+              <button class="btn btn-secondary btn-sm" id="btn-pres-prev">← Previous</button>
+              <button class="btn btn-primary btn-sm" id="btn-pres-next">Next Case →</button>
             </div>
           </div>
 
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-header"><h3>Multi-Stage Quantitative Evidence</h3></div>
-              <div id="insp-metrics-grid" class="metrics-kv"></div>
-            </div>
-            <div class="card">
-              <div class="card-header"><h3>Metadata &amp; Claim Comparison (Supporting Only)</h3></div>
-              <div id="insp-metadata-grid" class="metrics-kv"></div>
-            </div>
+          <div id="pres-stage" class="pres-stage">
+            <div class="panel muted" style="text-align:center;padding:36px;">Loading curated presentation walkthrough...</div>
           </div>
+        </section>
 
-          <div class="card">
-            <div class="card-header">
-              <h3>Explainable Evidence Fusion Contributions (Log-Odds Impact)</h3>
-              <span class="tag">Calibrated Fusion</span>
-            </div>
-            <div class="chart-wrap"><canvas id="chart-insp-contribs"></canvas></div>
-          </div>
-        </div>
-      </section>
-    </main>
+      </main>
+    </div>
   </div>
 
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
   <script src="/static/js/app.js"></script>
 </body>
 </html>
